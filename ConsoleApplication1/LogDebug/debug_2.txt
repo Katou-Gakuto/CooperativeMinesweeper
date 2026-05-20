@@ -1,0 +1,12 @@
+1
+    main(main.cpp:125) -> DEBUG::SaveText(DebugLog.cpp:143) -> 
+    TIME : 20032437
+1
+    main(main.cpp:127) -> DEBUG::SaveText(DebugLog.cpp:143) -> 
+    TIME : 20032442
+ﾉ彡☆
+    main(main.cpp:137) -> DEBUG::SaveText(DebugLog.cpp:143) -> 
+    TIME : 20032442
+除外しているなら基本ファイルのみ
+    main(main.cpp:139) -> DEBUG::SaveText(DebugLog.cpp:143) -> 
+    TIME : 20032442
