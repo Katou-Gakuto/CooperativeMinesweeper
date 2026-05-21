@@ -112,15 +112,16 @@ struct ONE_CELL_DATA
 	bool bombFlag;	// 爆弾フラグ
 	bool drawNumberFlag;	// 数字描画フラグ
 
-	unsigned int surroundingBombNumber;// 周囲の爆弾数
+	unsigned int surroundingBombNumber;	// 周囲の爆弾数
 
-	unsigned int EXPLOSION_DESIGN;// 爆発絵柄のナンバー
+	unsigned int explosionDesignNumber;	// 爆発絵柄のナンバー
 
 	ONE_CELL_DATA()
 	: bombFlag(false)
 	, drawNumberFlag(false)
 	, cellState(CELL_STATE::CLOSE)
 	, surroundingBombNumber(0)
+	, explosionDesignNumber(0)
 	{
 	}
 };

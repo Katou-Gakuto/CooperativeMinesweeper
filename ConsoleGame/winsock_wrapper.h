@@ -1,6 +1,5 @@
-#pragma once
-//#ifndef WINSOCK_WRAPPER_H
-//#define WINSOCK_WRAPPER_H
+#ifndef WINSOCK_WRAPPER_H
+#define WINSOCK_WRAPPER_H
 
 // =========================================================================
 // 簡易通信ライブラリ WinsockWrapper (for 第6回 双方向チャット)
@@ -26,13 +25,13 @@
 namespace WinsockWrapper {
 
     // 内部で使用するソケット（共有変数）
-    SOCKET g_Socket = INVALID_SOCKET;
-    bool g_IsServer = false;
+    static SOCKET g_Socket = INVALID_SOCKET;
+    static bool g_IsServer = false;
 
     // ---------------------------------------------------------
     // 内部関数：Winsockの初期化
     // ---------------------------------------------------------
-    void InitializeNetwork() {
+    static void InitializeNetwork() {
         WSADATA wsaData;
         if (WSAStartup(MAKEWORD(2, 2), &wsaData) != 0) {
             std::cerr << "[SYSTEM ERR] ネットワークの初期化に失敗しました..." << std::endl;
@@ -44,74 +43,86 @@ namespace WinsockWrapper {
     // 魔法①：Connect (接続する)
     // サーバーとして待つか、クライアントとして繋ぎにいくかを中で自動判定するよ
     // ---------------------------------------------------------
-    void Connect() {
+    static bool Connect() {
         InitializeNetwork();
 
-        std::cout << "------------------------------------------\n";
-        std::cout << "1: 部屋を作る (ホストになる)\n";
-        std::cout << "2: 友達の部屋に入る (ゲストになる)\n";
-        std::cout << "------------------------------------------\n";
-        std::cout << "どっちにする？ (1 or 2) > ";
-
+        // ホストかゲスト選択用
         int choice;
-        std::cin >> choice;
-        std::cin.ignore(); // 改行バッファをクリア
 
-        if (choice == 1) {
-            // =========================================
-            // ホスト（サーバー）側の処理
-            // =========================================
-            g_IsServer = true;
-            SOCKET listenSocket = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+        // 未接続フラグ
+        bool unconnectedFlag = true;
 
-            sockaddr_in serverAddr;
-            serverAddr.sin_family = AF_INET;
-            serverAddr.sin_port = htons(12345); // 部屋番号(ポート)は固定
-            serverAddr.sin_addr.s_addr = INADDR_ANY;
+        do {
+            std::cout << "------------------------------------------\n";
+            std::cout << "1: 部屋を作る (ホストになる)\n";
+            std::cout << "2: 友達の部屋に入る (ゲストになる)\n";
+            std::cout << "------------------------------------------\n";
+            std::cout << "どっちにする？ (1 or 2) > ";
 
-            bind(listenSocket, (sockaddr*)&serverAddr, sizeof(serverAddr));
-            listen(listenSocket, 1);
 
-            std::cout << "[システム] 部屋を作りました。友達が来るのを待っています...\n";
+            std::cin >> choice;
+            std::cin.ignore(); // 改行バッファをクリア
 
-            sockaddr_in clientAddr;
-            int clientAddrSize = sizeof(clientAddr);
-            g_Socket = accept(listenSocket, (sockaddr*)&clientAddr, &clientAddrSize);
+            if (choice == 1) {
+                // =========================================
+                // ホスト（サーバー）側の処理
+                // =========================================
+                g_IsServer = true;
+                SOCKET listenSocket = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
 
-            closesocket(listenSocket); // もう他人は入れないようにドアを閉める
-            std::cout << "[システム] 友達が部屋に入ってきました！\n";
+                sockaddr_in serverAddr;
+                serverAddr.sin_family = AF_INET;
+                serverAddr.sin_port = htons(12345); // 部屋番号(ポート)は固定
+                serverAddr.sin_addr.s_addr = INADDR_ANY;
 
-        }
-        else {
-            // =========================================
-            // ゲスト（クライアント）側の処理
-            // =========================================
-            g_IsServer = false;
-            std::cout << "友達のIPアドレスを入力してね (例: 10.204.6.102 例: 127.0.0.1) > ";
-            std::string ip;
-            std::getline(std::cin, ip);
+                bind(listenSocket, (sockaddr*)&serverAddr, sizeof(serverAddr));
+                listen(listenSocket, 1);
 
-            g_Socket = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+                std::cout << "[システム] 部屋を作りました。友達が来るのを待っています...\n";
 
-            sockaddr_in serverAddr;
-            serverAddr.sin_family = AF_INET;
-            serverAddr.sin_port = htons(12345);
-            inet_pton(AF_INET, ip.c_str(), &serverAddr.sin_addr);
+                sockaddr_in clientAddr;
+                int clientAddrSize = sizeof(clientAddr);
+                g_Socket = accept(listenSocket, (sockaddr*)&clientAddr, &clientAddrSize);
 
-            std::cout << "[システム] 部屋のドアを叩いています...\n";
-            while (connect(g_Socket, (sockaddr*)&serverAddr, sizeof(serverAddr)) == SOCKET_ERROR) {
-                // 繋がるまで少し待って再トライ（挫折回避のための配慮）
-                std::this_thread::sleep_for(std::chrono::milliseconds(500));
-                std::cout << ".";
+                closesocket(listenSocket); // もう他人は入れないようにドアを閉める
+                std::cout << "[システム] 友達が部屋に入ってきました！\n";
+                unconnectedFlag = false;
+
             }
-            std::cout << "\n[システム] 部屋に入りました！\n";
-        }
+            else {
+                // =========================================
+                // ゲスト（クライアント）側の処理
+                // =========================================
+                g_IsServer = false;
+                std::cout << "友達のIPアドレスを入力してね (例: 10.204.6.102 例: 127.0.0.1) > ";
+                std::string ip;
+                std::getline(std::cin, ip);
+
+                g_Socket = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+
+                sockaddr_in serverAddr;
+                serverAddr.sin_family = AF_INET;
+                serverAddr.sin_port = htons(12345);
+                inet_pton(AF_INET, ip.c_str(), &serverAddr.sin_addr);
+
+                std::cout << "[システム] 部屋のドアを叩いています...\n";
+                while (connect(g_Socket, (sockaddr*)&serverAddr, sizeof(serverAddr)) == SOCKET_ERROR) {
+                    // 繋がるまで少し待って再トライ（挫折回避のための配慮）
+                    std::this_thread::sleep_for(std::chrono::milliseconds(500));
+                    std::cout << ".";
+                }
+                std::cout << "\n[システム] 部屋に入りました！\n";
+                unconnectedFlag = false;
+            }
+        } while (unconnectedFlag);
+
+        return choice == 1;
     }
 
     // ---------------------------------------------------------
     // 魔法②：Send (文字列を送る)
     // ---------------------------------------------------------
-    void Send(const std::string& message) {
+    static void Send(const std::string& message) {
         if (g_Socket == INVALID_SOCKET) return;
 
         // 文字列の長さを送ってから、本体を送る（データがくっつくのを防ぐ簡易プロトコル）
@@ -128,7 +139,7 @@ namespace WinsockWrapper {
     // 魔法③：Receive (文字列を受け取る)
     // ※データが来るまでここで「待ち（ブロック）」が発生するよ！
     // ---------------------------------------------------------
-    std::string Receive() {
+    static std::string Receive() {
         if (g_Socket == INVALID_SOCKET) return "";
 
         int len = 0;
@@ -154,7 +165,7 @@ namespace WinsockWrapper {
     // ---------------------------------------------------------
     // 終了処理
     // ---------------------------------------------------------
-    void Cleanup() {
+    static void Cleanup() {
         if (g_Socket != INVALID_SOCKET) {
             closesocket(g_Socket);
             g_Socket = INVALID_SOCKET;
@@ -166,9 +177,9 @@ namespace WinsockWrapper {
 // =========================================================================
 // 学生が使うためのグローバル関数エイリアス
 // =========================================================================
-inline void Connect() { WinsockWrapper::Connect(); }
-inline void Send(const std::string& msg) { WinsockWrapper::Send(msg); }
-inline std::string Receive() { return WinsockWrapper::Receive(); }
-inline void CleanupNetwork() { WinsockWrapper::Cleanup(); }
+inline static bool Connect() { return WinsockWrapper::Connect(); }
+inline static void Send(const std::string& msg) { WinsockWrapper::Send(msg); }
+inline static std::string Receive() { return WinsockWrapper::Receive(); }
+inline static void CleanupNetwork() { WinsockWrapper::Cleanup(); }
 
-//#endif // WINSOCK_WRAPPER_H
+#endif // WINSOCK_WRAPPER_H

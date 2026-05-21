@@ -2,10 +2,13 @@
 #include <string>
 #include <thread>   // 分身の術に必要！
 #include <iomanip>
-/*協力マインスイーパー(数字が欠けてる)*/
+
+#include "MineSweeper.h"
+
 // ※ソケットの初期化、Connect(), Send(), Receive() 関数は
 // こくちゃん特製通信ライブラリが用意されている前提だよ！
 #include "winsock_wrapper.h"
+#include "../XML_Excel/XmlArrange.h"
 
 // ==========================================
 // 分身（サブスレッド）が担当する「受信専用」の関数
@@ -26,43 +29,63 @@ void ReceiveTask() {
 // メイン処理（自分）は「送信専用」に徹する！
 // ==========================================
 int main() {
+
+#ifdef _DEBUG
+    // Excel用XMLファイルを生成
+    XmlArrange* pXmlArrange = new XmlArrange();
+    pXmlArrange->Arrange();
+    delete pXmlArrange;
+#endif
+
+    MineSweeper *mineSweeper = new MineSweeper();
+    
     std::cout << "通信相手を待っています...\n";
-    Connect(); // 相手と繋がるまで待つ
+    //mineSweeper->StartCommunication();
+    //Connect(); // 相手と繋がるまで待つ
     std::cout << "接続成功！チャット開始！\n\n";
 
     // ✨ ここが魔法の瞬間！分身を生み出し、ReceiveTask を任せる
-    std::thread sub_thread(ReceiveTask);
+    //std::thread sub_thread(ReceiveTask);
 
     // 自分（メイン処理）は入力と送信の無限ループ
-    while (true) {
-        std::string my_msg;
-        std::cout << "> ";
-        std::getline(std::cin, my_msg); // キー入力を待つ（ブロックする）
-
-        if (my_msg == "/exit") {
-            break; // /exit と打たれたら終わる
-
-        }
-
-
+    while (mineSweeper->GetGameLoopFlag()) {
+        
+        if (mineSweeper->GameProcessIsConfirmation())
         {
-            size_t pos = 0;
+            mineSweeper->Update();
 
-            while ((pos = my_msg.find("\\x1b", pos)) != std::string::npos)
-            {
-                my_msg.replace(pos, 4, "\x1b");
-                pos += 1;
-            }
+            mineSweeper->Draw();
         }
 
-        Send(my_msg); // 相手に送る
+        //std::string my_msg;
+        //std::cout << "> ";
+        //std::getline(std::cin, my_msg); // キー入力を待つ（ブロックする）
+
+        //if (my_msg == "/exit") {
+        //    break; // /exit と打たれたら終わる
+
+        //}
+
+
+        //{
+        //    size_t pos = 0;
+
+        //    while ((pos = my_msg.find("\\x1b", pos)) != std::string::npos)
+        //    {
+        //        my_msg.replace(pos, 4, "\x1b");
+        //        pos += 1;
+        //    }
+        //}
+
+        //Send(my_msg); // 相手に送る
     }
 
     // 後片付け（分身が仕事を終えるのを待つ）
     // ※今回は強制終了させるためdetach()を使うか、フラグで安全にjoin()するかは課題！
-    sub_thread.detach();
+    //sub_thread.detach();
 
-    CleanupNetwork();
+    
+    mineSweeper->Finalize();
 
     std::cout << "通信を終了します。\n";
     return 0;

@@ -5,13 +5,17 @@
 #include "MineSweeperData.h"
 
 class KeyState;
-
+/*協力マインスイーパー(数字が欠けてる)*/
 /*
-* キー取得してキーでコメントか操作か判定
+* キー取得　〇
+* マインスイーパー基礎
 * ホストが基本設定時は主導
-* こちら側のみ作ってから通信
+* マインスイーパプレーンを通信で
+* マインスイーパー欠けを通信で
+* コメント機能　→　フラッグとは別にこことここを迷っているを出す
 */
 
+// マインスイーパー
 class MineSweeper
 {
 private:
@@ -33,6 +37,9 @@ private:
 	// 通信情報ミューテックス
 	std::mutex mmtCommunicationDataMutex;
 
+	// 通信フラグミューテックス
+	std::mutex mmtCommunicationFlagMutex;
+
 	// 通信情報取得処理スレッド
 	std::thread mtrCommunicationDataGetProcessThread;
 
@@ -48,6 +55,10 @@ private:
 	// ホストフラグ
 	bool mbHostFlag;
 
+	// ゲーム中フラグ
+	bool mbGameLoopFlag;
+
+	// 爆発絵柄最大数
 	static constexpr unsigned int EXPLOSION_DESIGN_MAX = 4;
 
 	// 爆発絵柄
@@ -58,9 +69,21 @@ public:
 	~MineSweeper();
 
 	/// <summary>
+	/// 通信開始
+	/// </summary>
+	void StartCommunication();
+
+private:
+	/// <summary>
 	/// 初期化
 	/// </summary>
 	void Init();
+public:
+	/// <summary>
+	/// ゲーム処理をするか確認
+	/// </summary>
+	/// <returns>ゲーム処理するなら「true」</returns>
+	bool GameProcessIsConfirmation();
 
 	/// <summary>
 	/// 更新
@@ -76,6 +99,12 @@ public:
 	/// 終了
 	/// </summary>
 	void Finalize();
+
+	/// <summary>
+	/// ゲームループフラグ
+	/// </summary>
+	/// <returns></returns>
+	bool GetGameLoopFlag();
 
 private:
 	/// <summary>

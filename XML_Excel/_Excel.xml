@@ -1,0 +1,182 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+    ConsoleGame
+    </assembly>
+   <member className="KeyState">
+   <functionName>GetAllToggleState</functionName>
+   <explanations>
+トグル状態全取得(キーボード)
+   </explanations>
+   </member>
+   <member className="KeyState">
+   <functionName>GetUpNumpadKeyFlags_Board</functionName>
+   <explanations>
+離したテンキーキーフラグを全取得(キーボード)
+   </explanations>
+   </member>
+   <member className="KeyState">
+   <functionName>GetNowNumpadKeyFlags_Board</functionName>
+   <explanations>
+押しているテンキーキーフラグを全取得(キーボード)
+   </explanations>
+   </member>
+   <member className="KeyState">
+   <functionName>GetDownNumpadKeyFlags_Board</functionName>
+   <explanations>
+押し始めたテンキーキーフラグを全取得(キーボード)
+   </explanations>
+   </member>
+   <member className="KeyState">
+   <functionName>GetUpSpecialKeyFlags_Board</functionName>
+   <explanations>
+離した特殊キーフラグを全取得(キーボード)
+   </explanations>
+   </member>
+   <member className="KeyState">
+   <functionName>GetNowSpecialKeyFlags_Board</functionName>
+   <explanations>
+押している特殊キーフラグを全取得(キーボード)
+   </explanations>
+   </member>
+   <member className="KeyState">
+   <functionName>GetDownSpecialKeyFlags_Board</functionName>
+   <explanations>
+押し始めた特殊キーフラグを全取得(キーボード)
+   </explanations>
+   </member>
+   <member className="KeyState">
+   <functionName>GetUpWordKeyFlags_Board</functionName>
+   <explanations>
+離した文字操作系キーフラグを全取得(キーボード)
+   </explanations>
+   <returnExplanation>
+ビットフラグ
+   </returnExplanation>
+   </member>
+   <member className="KeyState">
+   <functionName>GetNowWordKeyFlags_Board</functionName>
+   <explanations>
+押している文字操作系キーフラグを全取得(キーボード)
+   </explanations>
+   <returnExplanation>
+ビットフラグ
+   </returnExplanation>
+   </member>
+   <member className="KeyState">
+   <functionName>GetDownWordKeyFlags_Board</functionName>
+   <explanations>
+押し始めた文字操作系キーフラグを全取得(キーボード)
+   </explanations>
+   <returnExplanation>
+ビットフラグ
+   </returnExplanation>
+   </member>
+   <member className="KeyState">
+   <functionName>GetMsg</functionName>
+   <explanations>
+メッセージ取得
+   </explanations>
+   <returnExplanation>
+MSG構造体
+   </returnExplanation>
+   </member>
+   <member className="KeyState">
+   <functionName>GetMineSweeperAllUpKeyFlags_Board</functionName>
+   <explanations>
+離したマンスイーパー関連キーフラグを全取得(キーボード)
+   </explanations>
+   <returnExplanation>
+ビットフラグ
+   </returnExplanation>
+   </member>
+   <member className="KeyState">
+   <functionName>GetMineSweeperAllNowKeyFlags_Board</functionName>
+   <explanations>
+押しているマンスイーパー関連キーフラグを全取得(キーボード)
+   </explanations>
+   <returnExplanation>
+ビットフラグ
+   </returnExplanation>
+   </member>
+   <member className="KeyState">
+   <functionName>GetMineSweeperAllDownKeyFlags_Board</functionName>
+   <explanations>
+押し始めたマンスイーパー関連キーフラグを全取得(キーボード)
+   </explanations>
+   <returnExplanation>
+ビットフラグ
+   </returnExplanation>
+   </member>
+   <member className="KeyState">
+   <functionName>SetKey</functionName>
+   <explanations>
+キー状態設定
+   </explanations>
+   </member>
+   <member className="KeyState">
+   <functionName>Update</functionName>
+   <explanations>
+キー状態更新
+   </explanations>
+   </member>
+   <member className="MineSweeper">
+   <functionName>DrawOneCell</functionName>
+   <explanations>
+一セル描画
+   </explanations>
+   <variable0>描画座標</variable0>
+   <variable1>セル情報</variable1>
+   </member>
+   <member className="MineSweeper">
+   <functionName>CommunicationDataGetProcess</functionName>
+   <explanations>
+通信情報取得処理
+   </explanations>
+   </member>
+   <member className="MineSweeper">
+   <functionName>GetGameLoopFlag</functionName>
+   <explanations>
+ゲームループフラグ
+   </explanations>
+   </member>
+   <member className="MineSweeper">
+   <functionName>Finalize</functionName>
+   <explanations>
+終了
+   </explanations>
+   </member>
+   <member className="MineSweeper">
+   <functionName>Draw</functionName>
+   <explanations>
+描画
+   </explanations>
+   </member>
+   <member className="MineSweeper">
+   <functionName>Update</functionName>
+   <explanations>
+更新
+   </explanations>
+   </member>
+   <member className="MineSweeper">
+   <functionName>GameProcessIsConfirmation</functionName>
+   <explanations>
+ゲーム処理をするか確認
+   </explanations>
+   <returnExplanation>
+ゲーム処理するなら「true」
+   </returnExplanation>
+   </member>
+   <member className="MineSweeper">
+   <functionName>Init</functionName>
+   <explanations>
+初期化
+   </explanations>
+   </member>
+   <member className="MineSweeper">
+   <functionName>StartCommunication</functionName>
+   <explanations>
+通信開始
+   </explanations>
+   </member>
+</doc>
