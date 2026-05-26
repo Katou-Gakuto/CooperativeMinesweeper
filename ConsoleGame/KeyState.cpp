@@ -16,7 +16,7 @@ KeyState::KeyState()
 	mdxsMsg = {0};
 
 	// マインスイーパー
-	memset(mucMineSweeperFlags, 0, sizeof(BIT_FLAG<unsigned char>) * (int)FLAG_TYPE::MAX);
+	memset(musMineSweeperFlags, 0, sizeof(BIT_FLAG<unsigned char>) * (int)FLAG_TYPE::MAX);
 
 	// キーフラグ(キーボード)
 	memset(mullWordFlags, 0, sizeof(BIT_FLAG<unsigned long long>) * (int)FLAG_TYPE::MAX);
@@ -64,6 +64,44 @@ void KeyState::SetKey()
 // マインスイーパーで使用するキーを設定
 void KeyState::SetKey_MineSweeper()
 {
+	// 一つ前の状態を保存
+	unsigned long long prevMineSweeperFlags = musMineSweeperFlags[(int)FLAG_TYPE::NOW];
+	musMineSweeperFlags[(int)FLAG_TYPE::NOW] = 0;
+
+	// now設定
+	{
+		// セル移動
+		{
+			// 上
+			musMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= ((unsigned short)(GetWordKeyDown_Board(KEY_BOARD_WORD::W) ? 1 : 0) << (int)KEY_MINE_SWEEPER_TYPE::UP);
+
+			// 下
+			musMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= ((unsigned short)1 << (int)KEY_MINE_SWEEPER_TYPE::DOWN);
+
+			// 左
+			musMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= ((unsigned short)1 << (int)KEY_MINE_SWEEPER_TYPE::LEFT);
+
+			// 右
+			musMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= ((unsigned short)1 << (int)KEY_MINE_SWEEPER_TYPE::RIGHT);
+		}
+
+		// セル処理キー
+		{
+			// 開ける
+			musMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= ((unsigned short)1 << (int)KEY_MINE_SWEEPER_TYPE::OPEN);
+
+
+			// 旗
+
+			// 疑う
+		}
+	}
+
+	// downとupを設定
+	{
+		musMineSweeperFlags[(int)FLAG_TYPE::DOWN] = ((~prevMineSweeperFlags) & musMineSweeperFlags[(int)FLAG_TYPE::NOW]);
+		musMineSweeperFlags[(int)FLAG_TYPE::UP] = (prevMineSweeperFlags & (~musMineSweeperFlags[(int)FLAG_TYPE::NOW]));
+	}
 }
 
 

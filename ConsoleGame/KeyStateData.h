@@ -22,6 +22,31 @@ enum class FLAG_TYPE
 	MAX
 };
 
+/*------------------------------*/
+/*     【マインスイーパー】     */
+/*------------------------------*/
+// マインスイーパー　キー操作種類
+enum class KEY_MINE_SWEEPER_TYPE
+{
+	UP = 0,	// 上
+	DOWN,	// 下
+	LEFT,	// 左
+	RIGHT,	// 右
+
+	OPEN,// 開ける
+	FLAG,// 旗
+	SUSPICION_1,	// 疑い1
+	SUSPICION_2,	// 疑い2
+	SUSPICION_3,	// 疑い3
+	SUSPICION_4,	// 疑い4
+	SUSPICION_5,	// 疑い5	
+	SUSPICION_6,	// 疑い6
+	SUSPICION_7,	// 疑い7
+	SUSPICION_8,	// 疑い8
+	SUSPICION_9,	// 疑い9
+
+};
+
 
 /*------------------------*/
 /*     【キーボード】     */

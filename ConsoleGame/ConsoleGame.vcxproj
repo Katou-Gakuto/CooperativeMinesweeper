@@ -140,6 +140,7 @@
     <ClInclude Include="KeyStateData.h" />
     <ClInclude Include="MineSweeper.h" />
     <ClInclude Include="MineSweeperData.h" />
+    <ClInclude Include="TimeData.h" />
     <ClInclude Include="winsock_wrapper.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

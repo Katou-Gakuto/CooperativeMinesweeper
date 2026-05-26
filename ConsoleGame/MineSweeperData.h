@@ -1,4 +1,5 @@
 #pragma once
+#include "TimeData.h"
 
 // ゲーム状態
 enum class GAME_STATE
@@ -13,6 +14,7 @@ enum class GAME_STATE
 // セル状態
 enum class CELL_STATE
 {
+	NONE = -1,
 	OPEN = 0,			// 開く
 	CLOSE,				// 閉じる
 	FLAG_INSTALLATION,	// 旗設置
@@ -107,21 +109,26 @@ struct VECTOR_2
 // 一セルの情報
 struct ONE_CELL_DATA
 {
-	CELL_STATE cellState;	// セル状態
-
-	bool bombFlag;	// 爆弾フラグ
-	bool drawNumberFlag;	// 数字描画フラグ
+	CELL_STATE cellState;			// セル状態
+	CELL_STATE preDrawCellState;	// 前の描画したセル状態
 
 	unsigned int surroundingBombNumber;	// 周囲の爆弾数
 
 	unsigned int explosionDesignNumber;	// 爆発絵柄のナンバー
 
+	TIME_DATA preExplosionDesignTime;	// 前の爆発絵柄変更時間
+
+	bool bombFlag;	// 爆弾フラグ
+	bool drawNumberFlag;	// 数字描画フラグ
+
 	ONE_CELL_DATA()
 	: bombFlag(false)
 	, drawNumberFlag(false)
 	, cellState(CELL_STATE::CLOSE)
+	, preDrawCellState(CELL_STATE::NONE)
 	, surroundingBombNumber(0)
 	, explosionDesignNumber(0)
+	, preExplosionDesignTime(TIME_DATA())
 	{
 	}
 };

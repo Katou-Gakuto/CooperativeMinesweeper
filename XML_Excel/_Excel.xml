@@ -129,6 +129,12 @@ MSG構造体
    <variable1>セル情報</variable1>
    </member>
    <member className="MineSweeper">
+   <functionName>DrawAllCell</functionName>
+   <explanations>
+全セル描画
+   </explanations>
+   </member>
+   <member className="MineSweeper">
    <functionName>CommunicationDataGetProcess</functionName>
    <explanations>
 通信情報取得処理

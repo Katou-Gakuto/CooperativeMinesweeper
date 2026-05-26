@@ -2,7 +2,9 @@
 #include <mutex>
 #include <thread>
 #include <vector>
+
 #include "MineSweeperData.h"
+#include "TimeData.h"
 
 class KeyState;
 /*協力マインスイーパー(数字が欠けてる)*/
@@ -21,6 +23,12 @@ class MineSweeper
 private:
 	// キー状態
 	KeyState* mpKeyState;
+
+	// 時間
+	TIME_DATA mstNowTimeData;
+
+	// 1フレーム時間
+	static constexpr uint32_t mulOneFrameTime = 17;
 
 	// 描画ポジション
 	VECTOR_2 mstDrawPos;
@@ -63,6 +71,7 @@ private:
 
 	// 爆発絵柄
 	static constexpr char EXPLOSION_DESIGN[EXPLOSION_DESIGN_MAX] = { '.', '*', 'X', '#'};
+
 
 public:
 	MineSweeper();
@@ -113,9 +122,14 @@ private:
 	void CommunicationDataGetProcess();
 
 	/// <summary>
+	/// 全セル描画
+	/// </summary>
+	void DrawAllCell();
+
+	/// <summary>
 	/// 一セル描画
 	/// </summary>
 	/// <param name="pos">描画座標</param>
 	/// <param name="sellData">セル情報</param>
-	void DrawOneCell(VECTOR_2 pos, ONE_CELL_DATA sellData);
+	void DrawOneCell(VECTOR_2 pos, ONE_CELL_DATA* sellData);
 };
