@@ -14,11 +14,28 @@ enum class GAME_STATE
 // セル状態
 enum class CELL_STATE
 {
-	NONE = -1,
 	OPEN = 0,			// 開く
 	CLOSE,				// 閉じる
 	FLAG_INSTALLATION,	// 旗設置
 	EXPLOSION,			// 爆発
+};
+
+// セル処理種類
+enum class CELL_PROCESS_TYPE
+{
+	NONE = 0,			// 無し
+	OPEN,				// 開く
+	FLAG_INSTALLATION,	// 旗
+
+	SUSPICION_1,		// 疑う1
+	SUSPICION_2,		// 疑う2
+	SUSPICION_3,		// 疑う3
+	SUSPICION_4,		// 疑う4
+	SUSPICION_5,		// 疑う5
+	SUSPICION_6,		// 疑う6
+	SUSPICION_7,		// 疑う7
+	SUSPICION_8,		// 疑う8
+	SUSPICION_9,		// 疑う9
 };
 
 // ベクトル
@@ -110,7 +127,6 @@ struct VECTOR_2
 struct ONE_CELL_DATA
 {
 	CELL_STATE cellState;			// セル状態
-	CELL_STATE preDrawCellState;	// 前の描画したセル状態
 
 	unsigned int surroundingBombNumber;	// 周囲の爆弾数
 
@@ -118,17 +134,21 @@ struct ONE_CELL_DATA
 
 	TIME_DATA preExplosionDesignTime;	// 前の爆発絵柄変更時間
 
-	bool bombFlag;	// 爆弾フラグ
+	std::string escapeSequenceString;	// エスケープシーケンス文字列
+
+	bool drawUpdateFlag;	// 描画更新フラグ
+	bool bombFlag;			// 爆弾フラグ
 	bool drawNumberFlag;	// 数字描画フラグ
 
 	ONE_CELL_DATA()
-	: bombFlag(false)
-	, drawNumberFlag(false)
-	, cellState(CELL_STATE::CLOSE)
-	, preDrawCellState(CELL_STATE::NONE)
+	: cellState(CELL_STATE::CLOSE)
 	, surroundingBombNumber(0)
 	, explosionDesignNumber(0)
 	, preExplosionDesignTime(TIME_DATA())
+	, escapeSequenceString("")
+	, drawUpdateFlag(true)
+	, bombFlag(false)
+	, drawNumberFlag(false)
 	{
 	}
 };

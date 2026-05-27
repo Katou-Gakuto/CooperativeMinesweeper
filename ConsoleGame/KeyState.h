@@ -68,17 +68,17 @@ public:
 	/*-----【指定のマンスイーパー関連キーが押しているなら「true」を返す(キーボード)】-----*/
 	inline bool GetMineSweeperKey_Board(int keyNumber) const { return musMineSweeperFlags[static_cast<int>(FLAG_TYPE::NOW)].GetFlag_BitShift(keyNumber); }
 	/*【指定のマンスイーパー関連キーが押しているなら「true」を返す(キーボード)】*/
-	inline bool GetMineSweeperKey_Board(KEY_BOARD_WORD keyNumber) const { return musMineSweeperFlags[static_cast<int>(FLAG_TYPE::NOW)].GetFlag_BitShift(keyNumber); }
+	inline bool GetMineSweeperKey_Board(KEY_MINE_SWEEPER_TYPE keyNumber) const { return musMineSweeperFlags[static_cast<int>(FLAG_TYPE::NOW)].GetFlag_BitShift(keyNumber); }
 	/*----------------------------------------------------------------------------*/
 	/*-----【指定のマンスイーパー関連キーが押し始めた瞬間なら「true」を返す(キーボード)】-----*/
 	inline bool GetMineSweeperKeyDown_Board(int keyNumber) const { return musMineSweeperFlags[static_cast<int>(FLAG_TYPE::DOWN)].GetFlag_BitShift(keyNumber); }
 	/*【指定のマンスイーパー関連キーが押し始めた瞬間なら「true」を返す(キーボード)】*/
-	inline bool GetMineSweeperKeyDown_Board(KEY_BOARD_WORD keyNumber) const { return musMineSweeperFlags[static_cast<int>(FLAG_TYPE::DOWN)].GetFlag_BitShift(keyNumber); }
+	inline bool GetMineSweeperKeyDown_Board(KEY_MINE_SWEEPER_TYPE keyNumber) const { return musMineSweeperFlags[static_cast<int>(FLAG_TYPE::DOWN)].GetFlag_BitShift(keyNumber); }
 	/*--------------------------------------------------------------------------------*/
 	/*-----【指定のマンスイーパー関連キーが離した瞬間なら「true」を返す(キーボード)】-----*/
 	inline bool GetMineSweeperKeyUp_Board(int keyNumber) const { return musMineSweeperFlags[static_cast<int>(FLAG_TYPE::UP)].GetFlag_BitShift(keyNumber); }
 	/*【指定のマンスイーパー関連キーが離した瞬間なら「true」を返す(キーボード)】*/
-	inline bool GetMineSweeperKeyUp_Board(KEY_BOARD_WORD keyNumber) const { return musMineSweeperFlags[static_cast<int>(FLAG_TYPE::UP)].GetFlag_BitShift(keyNumber); }
+	inline bool GetMineSweeperKeyUp_Board(KEY_MINE_SWEEPER_TYPE keyNumber) const { return musMineSweeperFlags[static_cast<int>(FLAG_TYPE::UP)].GetFlag_BitShift(keyNumber); }
 	/*----------------------------------------------------------------------------*/
 		
 	/// <summary>

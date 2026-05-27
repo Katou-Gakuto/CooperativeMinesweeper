@@ -36,6 +36,9 @@ private:
 	// 選択ポジション
 	VECTOR_2 mstSelectPos;
 
+	// セルの最大数(縦と横の)
+	VECTOR_2 mstCellMax;
+
 	// セル情報
 	std::vector<std::vector<ONE_CELL_DATA>> mstAllCellData;
 
@@ -68,10 +71,25 @@ private:
 
 	// 爆発絵柄最大数
 	static constexpr unsigned int EXPLOSION_DESIGN_MAX = 4;
-
 	// 爆発絵柄
 	static constexpr char EXPLOSION_DESIGN[EXPLOSION_DESIGN_MAX] = { '.', '*', 'X', '#'};
 
+	// 疑いエスケープシーケンス最大数
+	static constexpr unsigned int SUSPICION_ESCAPE_SEQUENCE_MAX = 9;
+	// エスケープシーケンス最大数
+	static constexpr unsigned int ESCAPE_SEQUENCE_MAX = 16;
+	// 疑いエスケープシーケンス
+	const char SUSPICION_ESCAPE_SEQUENCE[SUSPICION_ESCAPE_SEQUENCE_MAX][ESCAPE_SEQUENCE_MAX] = {
+																								"\x1b[92;5;202m",
+																								"\x1b[92;5;202m",
+																								"\x1b[92;5;202m",
+																								"\x1b[92;5;202m",
+																								"\x1b[92;5;202m",
+																								"\x1b[92;5;202m",
+																								"\x1b[92;5;202m",
+																								"\x1b[92;5;202m",
+																								"\x1b[92;5;202m"
+																							   };
 
 public:
 	MineSweeper();
@@ -122,6 +140,16 @@ private:
 	void CommunicationDataGetProcess();
 
 	/// <summary>
+	/// 選択セル設定
+	/// </summary>
+	void SetSelectCell();
+
+	/// <summary>
+	/// セル処理
+	/// </summary>
+	void CellProcess();
+
+	/// <summary>
 	/// 全セル描画
 	/// </summary>
 	void DrawAllCell();
@@ -132,4 +160,17 @@ private:
 	/// <param name="pos">描画座標</param>
 	/// <param name="sellData">セル情報</param>
 	void DrawOneCell(VECTOR_2 pos, ONE_CELL_DATA* sellData);
+
+	/// <summary>
+	/// 描画ポジション設定 マインスイーパーフィールド
+	/// </summary>
+	/// <param name="pos">描画座標(マインスイーパー状のセル)</param>
+	void SetDrawPos_MineSweeperField(VECTOR_2 pos);
+
+	/// <summary>
+	/// 描画ポジション設定 マインスイーパーフィールド
+	/// </summary>
+	/// <param name="x">描画座標X(マインスイーパー状のセル)</param>
+	/// <param name="y">描画座標Y(マインスイーパー状のセル)</param>
+	void SetDrawPos_MineSweeperField(int x, int y);
 };

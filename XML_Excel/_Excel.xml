@@ -121,6 +121,21 @@ MSG構造体
    </explanations>
    </member>
    <member className="MineSweeper">
+   <functionName>SetDrawPos_MineSweeperField</functionName>
+   <explanations>
+描画ポジション設定 マインスイーパーフィールド
+   </explanations>
+   <variable0>描画座標X(マインスイーパー状のセル)</variable0>
+   <variable1>描画座標Y(マインスイーパー状のセル)</variable1>
+   </member>
+   <member className="MineSweeper">
+   <functionName>SetDrawPos_MineSweeperField</functionName>
+   <explanations>
+描画ポジション設定 マインスイーパーフィールド
+   </explanations>
+   <variable0>描画座標(マインスイーパー状のセル)</variable0>
+   </member>
+   <member className="MineSweeper">
    <functionName>DrawOneCell</functionName>
    <explanations>
 一セル描画
@@ -132,6 +147,18 @@ MSG構造体
    <functionName>DrawAllCell</functionName>
    <explanations>
 全セル描画
+   </explanations>
+   </member>
+   <member className="MineSweeper">
+   <functionName>CellProcess</functionName>
+   <explanations>
+セル処理
+   </explanations>
+   </member>
+   <member className="MineSweeper">
+   <functionName>SetSelectCell</functionName>
+   <explanations>
+選択セル設定
    </explanations>
    </member>
    <member className="MineSweeper">

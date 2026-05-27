@@ -45,6 +45,8 @@ enum class KEY_MINE_SWEEPER_TYPE
 	SUSPICION_8,	// ‹^‚¢8
 	SUSPICION_9,	// ‹^‚¢9
 
+	SUSPICION,		// ‹^‚¢
+
 };
 
 
