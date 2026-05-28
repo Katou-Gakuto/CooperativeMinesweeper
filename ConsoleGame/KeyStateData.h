@@ -49,6 +49,10 @@ enum class KEY_MINE_SWEEPER_TYPE
 	SUSPICION,		// 疑い
 
 	SCREEN_RESET,	// 画面リセット
+
+	DECISION,	// 決定
+
+	SIZE_CHANGE,	// マインスイーパーフィールドサイズ変更キー
 };
 
 

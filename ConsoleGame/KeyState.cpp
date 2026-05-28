@@ -16,7 +16,7 @@ KeyState::KeyState()
 	mdxsMsg = {0};
 
 	// マインスイーパー
-	memset(musMineSweeperFlags, 0, sizeof(BIT_FLAG<unsigned char>) * (int)FLAG_TYPE::MAX);
+	memset(mulMineSweeperFlags, 0, sizeof(BIT_FLAG<unsigned char>) * (int)FLAG_TYPE::MAX);
 
 	// キーフラグ(キーボード)
 	memset(mullWordFlags, 0, sizeof(BIT_FLAG<unsigned long long>) * (int)FLAG_TYPE::MAX);
@@ -65,64 +65,70 @@ void KeyState::SetKey()
 void KeyState::SetKey_MineSweeper()
 {
 	// 一つ前の状態を保存
-	unsigned long long prevMineSweeperFlags = musMineSweeperFlags[(int)FLAG_TYPE::NOW];
-	musMineSweeperFlags[(int)FLAG_TYPE::NOW] = 0;
+	unsigned long long prevMineSweeperFlags = mulMineSweeperFlags[(int)FLAG_TYPE::NOW];
+	mulMineSweeperFlags[(int)FLAG_TYPE::NOW] = 0;
 
 	// now設定
 	{
 		// セル移動
 		{
 			// 上
-			musMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= ((GetWordKeyDown_Board(KEY_BOARD_WORD::W)           ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::UP);
-			musMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= ((GetWordKeyDown_Board(KEY_BOARD_WORD::ARROW_UP)    ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::UP);
+			mulMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= ((GetWordKey_Board(KEY_BOARD_WORD::W)           ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::UP);
+			mulMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= ((GetWordKey_Board(KEY_BOARD_WORD::ARROW_UP)    ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::UP);
 
 			// 下
-			musMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= ((GetWordKeyDown_Board(KEY_BOARD_WORD::S)           ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::DOWN);
-			musMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= ((GetWordKeyDown_Board(KEY_BOARD_WORD::ARROW_DOWN)  ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::DOWN);
+			mulMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= ((GetWordKey_Board(KEY_BOARD_WORD::S)           ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::DOWN);
+			mulMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= ((GetWordKey_Board(KEY_BOARD_WORD::ARROW_DOWN)  ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::DOWN);
 
 			// 左
-			musMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= ((GetWordKeyDown_Board(KEY_BOARD_WORD::A)           ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::LEFT);
-			musMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= ((GetWordKeyDown_Board(KEY_BOARD_WORD::ARROW_LEFT)  ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::LEFT);
+			mulMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= ((GetWordKey_Board(KEY_BOARD_WORD::A)           ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::LEFT);
+			mulMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= ((GetWordKey_Board(KEY_BOARD_WORD::ARROW_LEFT)  ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::LEFT);
 
 			// 右
-			musMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= ((GetWordKeyDown_Board(KEY_BOARD_WORD::D)           ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::RIGHT);
-			musMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= ((GetWordKeyDown_Board(KEY_BOARD_WORD::ARROW_RIGHT) ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::RIGHT);
+			mulMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= ((GetWordKey_Board(KEY_BOARD_WORD::D)           ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::RIGHT);
+			mulMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= ((GetWordKey_Board(KEY_BOARD_WORD::ARROW_RIGHT) ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::RIGHT);
 
 			// 移動(どれか)
-			musMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= (((musMineSweeperFlags[(int)FLAG_TYPE::NOW].GetNumber(0xf, KEY_MINE_SWEEPER_TYPE::UP) != 0) ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::MOVE);
+			mulMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= (((mulMineSweeperFlags[(int)FLAG_TYPE::NOW].GetNumber(0xf, KEY_MINE_SWEEPER_TYPE::UP) != 0) ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::MOVE);
 		}
 
 		// セル処理キー
 		{
 			// 開ける
-			musMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= ((GetWordKeyDown_Board(KEY_BOARD_WORD::H) ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::OPEN);
+			mulMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= ((GetWordKey_Board(KEY_BOARD_WORD::H) ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::OPEN);
 
 			// 旗
-			musMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= ((GetWordKeyDown_Board(KEY_BOARD_WORD::F) ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::FLAG);
+			mulMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= ((GetWordKey_Board(KEY_BOARD_WORD::F) ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::FLAG);
 
 			// 疑う
-			musMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= ((GetWordKeyDown_Board(KEY_BOARD_WORD::_1) ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::SUSPICION_1);
-			musMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= ((GetWordKeyDown_Board(KEY_BOARD_WORD::_2) ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::SUSPICION_2);
-			musMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= ((GetWordKeyDown_Board(KEY_BOARD_WORD::_3) ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::SUSPICION_3);
-			musMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= ((GetWordKeyDown_Board(KEY_BOARD_WORD::_4) ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::SUSPICION_4);
-			musMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= ((GetWordKeyDown_Board(KEY_BOARD_WORD::_5) ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::SUSPICION_5);
-			musMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= ((GetWordKeyDown_Board(KEY_BOARD_WORD::_6) ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::SUSPICION_6);
-			musMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= ((GetWordKeyDown_Board(KEY_BOARD_WORD::_7) ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::SUSPICION_7);
-			musMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= ((GetWordKeyDown_Board(KEY_BOARD_WORD::_8) ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::SUSPICION_8);
-			musMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= ((GetWordKeyDown_Board(KEY_BOARD_WORD::_9) ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::SUSPICION_9);
+			mulMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= ((GetWordKey_Board(KEY_BOARD_WORD::_1) ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::SUSPICION_1);
+			mulMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= ((GetWordKey_Board(KEY_BOARD_WORD::_2) ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::SUSPICION_2);
+			mulMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= ((GetWordKey_Board(KEY_BOARD_WORD::_3) ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::SUSPICION_3);
+			mulMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= ((GetWordKey_Board(KEY_BOARD_WORD::_4) ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::SUSPICION_4);
+			mulMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= ((GetWordKey_Board(KEY_BOARD_WORD::_5) ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::SUSPICION_5);
+			mulMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= ((GetWordKey_Board(KEY_BOARD_WORD::_6) ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::SUSPICION_6);
+			mulMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= ((GetWordKey_Board(KEY_BOARD_WORD::_7) ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::SUSPICION_7);
+			mulMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= ((GetWordKey_Board(KEY_BOARD_WORD::_8) ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::SUSPICION_8);
+			mulMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= ((GetWordKey_Board(KEY_BOARD_WORD::_9) ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::SUSPICION_9);
 			
 			// 疑う(どれか)
-			musMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= (((musMineSweeperFlags[(int)FLAG_TYPE::NOW].GetNumber(0x1ff, KEY_MINE_SWEEPER_TYPE::SUSPICION_1) != 0) ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::SUSPICION);
+			mulMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= (((mulMineSweeperFlags[(int)FLAG_TYPE::NOW].GetNumber(0x1ff, KEY_MINE_SWEEPER_TYPE::SUSPICION_1) != 0) ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::SUSPICION);
 		}
 
 		// 画面リセット
-		musMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= (((GetWordKeyDown_Board(KEY_BOARD_WORD::R) && GetSpecialKeyDown_Board(KEY_BOARD_SPECIAL::CTRL_LEFT_AND_RIGHT)) ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::SCREEN_RESET);
+		mulMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= (((GetWordKey_Board(KEY_BOARD_WORD::R) && GetSpecialKey_Board(KEY_BOARD_SPECIAL::CTRL_LEFT_AND_RIGHT)) ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::SCREEN_RESET);
+		
+		// ゲーム開始
+		mulMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= ((GetSpecialKey_Board(KEY_BOARD_SPECIAL::ENTER) ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::DECISION);
+
+		// マインスイーパーフィールドサイズ変更キー
+		mulMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= ((GetSpecialKey_Board(KEY_BOARD_SPECIAL::ALT_LEFT_AND_RIGHT) ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::SIZE_CHANGE);
 	}
 
 	// downとupを設定
 	{
-		musMineSweeperFlags[(int)FLAG_TYPE::DOWN] = ((~prevMineSweeperFlags) & musMineSweeperFlags[(int)FLAG_TYPE::NOW]);
-		musMineSweeperFlags[(int)FLAG_TYPE::UP] = (prevMineSweeperFlags & (~musMineSweeperFlags[(int)FLAG_TYPE::NOW]));
+		mulMineSweeperFlags[(int)FLAG_TYPE::DOWN] = ((~prevMineSweeperFlags) & mulMineSweeperFlags[(int)FLAG_TYPE::NOW]);
+		mulMineSweeperFlags[(int)FLAG_TYPE::UP] = (prevMineSweeperFlags & (~mulMineSweeperFlags[(int)FLAG_TYPE::NOW]));
 	}
 }
 

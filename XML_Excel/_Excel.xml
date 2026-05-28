@@ -171,6 +171,30 @@ MSG構造体
    </explanations>
    </member>
    <member className="MineSweeper">
+   <functionName>ResultSelectDecision</functionName>
+   <explanations>
+リザルト選択決定
+   </explanations>
+   </member>
+   <member className="MineSweeper">
+   <functionName>DrawResult</functionName>
+   <explanations>
+リザルト描画
+   </explanations>
+   </member>
+   <member className="MineSweeper">
+   <functionName>SetResult</functionName>
+   <explanations>
+リザルト設定
+   </explanations>
+   </member>
+   <member className="MineSweeper">
+   <functionName>ReduceOpenPossibleCellNumber</functionName>
+   <explanations>
+開ける事が可能なセルの数を減らす
+   </explanations>
+   </member>
+   <member className="MineSweeper">
    <functionName>SelectCellOpen</functionName>
    <explanations>
 選択セルを開ける
@@ -195,9 +219,32 @@ MSG構造体
    </explanations>
    </member>
    <member className="MineSweeper">
+   <functionName>ChangeVectorByKey</functionName>
+   <explanations>
+キーによってベクトルを変更する
+   </explanations>
+   <variable0>変更ベクトル</variable0>
+   <variable1>変更値最大</variable1>
+   </member>
+   <member className="MineSweeper">
    <functionName>SetSelectCell</functionName>
    <explanations>
 選択セル設定
+   </explanations>
+   </member>
+   <member className="MineSweeper">
+   <functionName>GetSelectCellData</functionName>
+   <explanations>
+選択セル取得
+   </explanations>
+   <returnExplanation>
+セル情報
+   </returnExplanation>
+   </member>
+   <member className="MineSweeper">
+   <functionName>CellSizeAndStartPosSetting</functionName>
+   <explanations>
+セルのサイズと開始位置を設定
    </explanations>
    </member>
    <member className="MineSweeper">

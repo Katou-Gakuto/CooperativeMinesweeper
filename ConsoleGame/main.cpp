@@ -39,10 +39,10 @@ int main() {
 
     MineSweeper *mineSweeper = new MineSweeper();
     
-    std::cout << "通信相手を待っています...\n";
+    //std::cout << "通信相手を待っています...\n";
     //mineSweeper->StartCommunication();
     //Connect(); // 相手と繋がるまで待つ
-    std::cout << "接続成功！チャット開始！\n\n";
+    //std::cout << "接続成功！チャット開始！\n\n";
 
     // ✨ ここが魔法の瞬間！分身を生み出し、ReceiveTask を任せる
     //std::thread sub_thread(ReceiveTask);
@@ -87,6 +87,5 @@ int main() {
     
     mineSweeper->Finalize();
 
-    std::cout << "通信を終了します。\n";
     return 0;
 }

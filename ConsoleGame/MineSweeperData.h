@@ -44,15 +44,15 @@ struct VECTOR_2
 	int x;
 	int y;
 	
-	VECTOR_2()
+	constexpr VECTOR_2()
 	: x(0)
 	, y(0)
 	{
 	}
 
-	VECTOR_2(int X, int Y)
-		: x(X)
-		, y(Y)
+	constexpr VECTOR_2(int X, int Y)
+	: x(X)
+	, y(Y)
 	{
 	}
 

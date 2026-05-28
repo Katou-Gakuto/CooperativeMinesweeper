@@ -18,25 +18,29 @@
 MineSweeper::MineSweeper()
 : mmtRandMT(std::random_device{}())
 , mpKeyState(new KeyState())
+, mstPreGameOverExplosioTime(TIME_DATA())
 , mstDrawPos(5, 5)
 , mstSelectPos(0, 0)
-, mstCellMax(0, 0)
+, mstCellMax(5, 5)
 , mstAllCellData()
 , mstCommunicationOneCellData()
 , mmtCommunicationDataMutex()
 , mmtCommunicationFlagMutex()
 , mtrCommunicationDataGetProcessThread()
 , meGameState(GAME_STATE::IN_COMMUNICATING)
+, meNextGameState(GAME_STATE::IN_COMMUNICATING)
+, munOpenPossibleCellNumber(0u)
 , munBombNumber(0u)
+, mucResultSelectNumber(0u)
+, mucPreResultSelectNumber(0u)
 , mbCommunicationFlag(false)
 , mbCommunicationEndFlag(false)
-, mbHostFlag(false)
+, mbHostFlag(true)//false)
 , mbGameLoopFlag(true)
 {
 	mstNowTimeData.Time = std::chrono::duration_cast<std::chrono::milliseconds>(
 																				std::chrono::steady_clock::now().time_since_epoch()
 																				).count();
-	Init();
 }
 MineSweeper::~MineSweeper()
 {
@@ -71,9 +75,8 @@ void MineSweeper::Init()
 		mstSelectPos = VECTOR_2(0, 0);
 		munBombNumber = 0;
 
-		{// デバッグ
-			StartMineSweeper();
-		}
+		// セルをすべて設定
+		AllCellSetting();
 
 		// 通信情報の伝達が終了してから初期化
 		std::lock_guard<std::mutex> lock(mmtCommunicationDataMutex);
@@ -114,45 +117,88 @@ bool MineSweeper::GameProcessIsConfirmation()
 // 更新
 void MineSweeper::Update()
 {
+	// キー更新
 	mpKeyState->Update();
 
-	{ // デバック
-		// セル選択位置設定
-		SetSelectCell();
-
-		// セル処理
-		CellProcess();
-	}
+	// ゲームステート更新
+	meGameState = meNextGameState;
 
 	switch (meGameState)
 	{
 	case GAME_STATE::IN_COMMUNICATING:
-		// インターネットの初期設定(ホスト|ゲスト　部屋番号(IPアドレス)決定)
+		// 通信をつなげる
+		//StartCommunication();
+		meNextGameState = GAME_STATE::GAME_SETTING;
 
-		// インターネットが繋がるまで待つ
+		Init();
 		break;
 
 	case GAME_STATE::GAME_SETTING:
 		// セルの大きさを決める&初めの開ける場所を決める
+		CellSizeAndStartPosSetting();
 		break;
 
 	case GAME_STATE::GAME_LOOP:
 		// セル選択位置設定
 		SetSelectCell();
 
+		// 通信セル情報取得
+
 		// セル処理
 		CellProcess();
 
-		// セル変更時相手にセルの情報を送る
+		// セル変更時、通信相手にセルの情報を送る
 
 		break;
 
 	case GAME_STATE::GAME_OVER_EXPLOSION:
 		// ゆっくりすべて爆破(飛ばせるようにする)
+		if ((mstPreGameOverExplosioTime + 250u) < mstNowTimeData)
+		{
+			// 爆発設定フラグ
+			bool setExplosioFlag = false;
+			// 爆発させる
+			for (int y = 0; y < mstCellMax.y; y++)
+			{
+				for (int x = 0; x < mstCellMax.x; x++)
+				{
+					if (mstAllCellData[y][x].bombFlag && (mstAllCellData[y][x].cellState != CELL_STATE::EXPLOSION))
+					{
+						mstAllCellData[y][x].cellState = CELL_STATE::EXPLOSION;
+						mstAllCellData[y][x].cellDataChangeFlag = true;
+						setExplosioFlag = true;
+					}
+				}
+
+				if (setExplosioFlag)
+				{
+					break;
+				}
+			}
+
+			// 爆発設定出来ていなければ爆弾は爆発し切っているからリザルトに移動
+			if (!setExplosioFlag)
+			{
+				SetResult();
+			}
+
+			mstPreGameOverExplosioTime = mstNowTimeData;
+		}
 		break;
 
 	case GAME_STATE::RESULT:
-		// リザルト描画(続けるか、終了するか、別の人とやるかを選ぶ)
+		// 左変更
+		if (mpKeyState->GetMineSweeperKeyDown(KEY_MINE_SWEEPER_TYPE::LEFT))
+		{
+			mucResultSelectNumber--;
+		}
+		// 右変更
+		if (mpKeyState->GetMineSweeperKeyDown(KEY_MINE_SWEEPER_TYPE::RIGHT))
+		{
+			mucResultSelectNumber++;
+		}
+
+		ResultSelectDecision();
 		break;
 	}
 }
@@ -160,7 +206,7 @@ void MineSweeper::Update()
 // 描画
 void MineSweeper::Draw()
 {
-	if (mpKeyState->GetMineSweeperKeyDown(KEY_MINE_SWEEPER_TYPE::SCREEN_RESET))
+	if (mpKeyState->GetMineSweeperKey(KEY_MINE_SWEEPER_TYPE::SCREEN_RESET))
 	{
 		system("cls"); // コンソール画面をクリア
 		// 画面描画設定
@@ -170,10 +216,6 @@ void MineSweeper::Draw()
 		}
 	}
 
-	{ // デバック
-		DrawAllCell();	// セル描画
-	}
-
 	switch (meGameState)
 	{
 	case GAME_STATE::IN_COMMUNICATING:
@@ -192,6 +234,8 @@ void MineSweeper::Draw()
 		break;
 
 	case GAME_STATE::RESULT:
+		DrawAllCell();	// セル描画
+		DrawResult();// 選択肢描画
 		break;
 	}
 }
@@ -266,48 +310,113 @@ void MineSweeper::CommunicationDataGetProcess()
 	mmtCommunicationFlagMutex.unlock();
 }
 
+// セルのサイズと開始位置を設定
+void MineSweeper::CellSizeAndStartPosSetting()
+{
+	if (!mbHostFlag)
+	{
+		return;
+	}
+
+	if (mpKeyState->GetMineSweeperKey(KEY_MINE_SWEEPER_TYPE::SIZE_CHANGE))
+	{
+		VECTOR_2 preCellSize = mstCellMax;
+		ChangeVectorByKey(&mstCellMax, MINE_SWEEPER_MAX, MINE_SWEEPER_MIN);
+
+		// 下・右範囲外確認
+		if ((mstSelectPos.y >= mstCellMax.y) || 
+			(mstSelectPos.x >= mstCellMax.x))
+		{
+			mstSelectPos = VECTOR_2(0, 0);
+		}
+
+		if (mstCellMax != preCellSize)
+		{
+			// セルをすべて設定
+			AllCellSetting();
+
+			if (mstCellMax.x < preCellSize.x)
+			{
+				for (int y = 0; y < preCellSize.y; y++)
+				{
+					for (int x = (preCellSize.x - 1); x >= mstCellMax.x; x--)
+					{
+						std::cout << "\x1b[" << y + mstDrawPos.y + 1 << ";" << x + mstDrawPos.x + 1 << "H" << ' ';
+					}
+				}
+			}
+
+			if (mstCellMax.y < preCellSize.y)
+			{
+				for (int y = (preCellSize.y - 1); y >= mstCellMax.y; y--)
+				{
+					for (int x = 0; x < preCellSize.x; x++)
+					{
+						std::cout << "\x1b[" << y + mstDrawPos.y + 1 << ";" << x + mstDrawPos.x + 1 << "H" << ' ';
+					}
+				}
+			}
+		}
+	}
+	else
+	{
+		ChangeVectorByKey(&mstSelectPos, mstCellMax);
+	}
+
+	if (mpKeyState->GetMineSweeperKeyDown(KEY_MINE_SWEEPER_TYPE::DECISION))
+	{
+		StartMineSweeper();
+	}
+}
+
 // 選択セル設定
 void MineSweeper::SetSelectCell()
+{
+	ChangeVectorByKey(&mstSelectPos, mstCellMax);
+}
+
+// キーによってベクトルを変更する
+void MineSweeper::ChangeVectorByKey(VECTOR_2* changeVec, VECTOR_2 max, VECTOR_2 min)
 {
 	// 上変更
 	if (mpKeyState->GetMineSweeperKeyDown(KEY_MINE_SWEEPER_TYPE::UP))
 	{
-		mstSelectPos.y--;
+		changeVec->y--;
 	}
 	// 下変更
 	if (mpKeyState->GetMineSweeperKeyDown(KEY_MINE_SWEEPER_TYPE::DOWN))
 	{
-		mstSelectPos.y++;
+		changeVec->y++;
 	}
 	// 左変更
 	if (mpKeyState->GetMineSweeperKeyDown(KEY_MINE_SWEEPER_TYPE::LEFT))
 	{
-		mstSelectPos.x--;
+		changeVec->x--;
 	}
 	// 右変更
 	if (mpKeyState->GetMineSweeperKeyDown(KEY_MINE_SWEEPER_TYPE::RIGHT))
 	{
-		mstSelectPos.x++;
+		changeVec->x++;
 	}
 
 	// 上下範囲外確認
-	if (mstSelectPos.y < 0)
+	if (changeVec->y < min.y)
 	{
-		mstSelectPos.y = mstCellMax.y - 1;
+		changeVec->y = max.y - 1;
 	}
-	else if (mstSelectPos.y >= mstCellMax.y)
+	else if (changeVec->y >= max.y)
 	{
-		mstSelectPos.y = 0;
+		changeVec->y = min.y;
 	}
 
 	// 左右範囲外確認
-	if (mstSelectPos.x < 0)
+	if (changeVec->x < min.x)
 	{
-		mstSelectPos.x = mstCellMax.x - 1;
+		changeVec->x = max.x - 1;
 	}
-	else if (mstSelectPos.x >= mstCellMax.x)
+	else if (changeVec->x >= max.x)
 	{
-		mstSelectPos.x = 0;
+		changeVec->x = min.x;
 	}
 }
 
@@ -364,7 +473,7 @@ void MineSweeper::AllCellSetting()
 		// 周囲の爆弾数増やす
 		for (int j = 0; j < 8; j++)
 		{
-			VECTOR_2 addSurroundingBombNumberPos = bombPos + mstGridNeighborOffsetsPoss[j];
+			VECTOR_2 addSurroundingBombNumberPos = bombPos + GRID_NEIGHBOR_OFFSETS_POSS[j];
 			if (IsOutMineSweeperField(addSurroundingBombNumberPos))
 			{
 				// フィールド外
@@ -379,17 +488,29 @@ void MineSweeper::AllCellSetting()
 // マインスイーパー開始
 void MineSweeper::StartMineSweeper()
 {
-	// 外部で設定するようにする
-	{
-		mstCellMax.y = 5;
-		mstCellMax.x = 5;
-		munBombNumber = 5;
-	}
+	// セルの数によって爆弾の数を変更する
+	munBombNumber = ((mstCellMax.y * mstCellMax.x) - 9) / 4;
 
 	// セルをすべて設定
 	AllCellSetting();
+
+	// 開けれるセルの数をカウント
+	munOpenPossibleCellNumber = 0;
+	for (int y = 0; y < mstCellMax.y; y++)
+	{
+		for (int x = 0; x < mstCellMax.x; x++)
+		{
+			if (!mstAllCellData[y][x].bombFlag)
+			{
+				munOpenPossibleCellNumber++;
+			}
+		}
+	}
+
 	// 選択しているセルを開ける
 	SelectCellOpen();
+
+	meNextGameState = GAME_STATE::GAME_LOOP;
 }
 
 // セル処理
@@ -462,7 +583,7 @@ void MineSweeper::CellProcess()
 		if (GetSelectCellData()->bombFlag)
 		{
 			GetSelectCellData()->cellState = CELL_STATE::EXPLOSION;
-			meGameState = GAME_STATE::GAME_OVER_EXPLOSION;
+			meNextGameState = GAME_STATE::GAME_OVER_EXPLOSION;
 		}
 		else
 		{
@@ -511,6 +632,7 @@ void MineSweeper::SelectCellOpen()
 	
 	// 選択セル(セル情報変更フラグは外で有効化)
 	GetSelectCellData()->cellState = CELL_STATE::OPEN;
+	ReduceOpenPossibleCellNumber();
 	if (GetSelectCellData()->surroundingBombNumber == 0)
 	{
 		nextCheckCell.push(mstSelectPos);
@@ -523,7 +645,7 @@ void MineSweeper::SelectCellOpen()
 
 		for (int i = 0; i < 8; i++)
 		{
-			VECTOR_2 checkCellPos = checkPos + mstGridNeighborOffsetsPoss[i];
+			VECTOR_2 checkCellPos = checkPos + GRID_NEIGHBOR_OFFSETS_POSS[i];
 
 			if (IsOutMineSweeperField(checkCellPos) || // マインスイーパーのフィールドから、はみ出てないかを確認
 				(mstAllCellData[checkCellPos.y][checkCellPos.x].cellState == CELL_STATE::OPEN) // セルが空いているかを確認
@@ -533,11 +655,98 @@ void MineSweeper::SelectCellOpen()
 			}
 
 			mstAllCellData[checkCellPos.y][checkCellPos.x].cellState = CELL_STATE::OPEN;
+			ReduceOpenPossibleCellNumber();
 			mstAllCellData[checkCellPos.y][checkCellPos.x].cellDataChangeFlag = true;
 			if (mstAllCellData[checkCellPos.y][checkCellPos.x].surroundingBombNumber == 0)
 			{
 				nextCheckCell.push(checkCellPos);
 			}
+		}
+	}
+}
+
+// 開ける事が可能なセルの数を減らす
+void MineSweeper::ReduceOpenPossibleCellNumber()
+{
+	munOpenPossibleCellNumber--;
+	if (munOpenPossibleCellNumber == 0)
+	{
+		SetResult();
+	}
+}
+
+// リザルト設定
+void MineSweeper::SetResult()
+{
+	meNextGameState = GAME_STATE::RESULT;
+	mucResultSelectNumber = 0;
+
+	std::cout << "\x1b[1;1H";
+
+	if (munOpenPossibleCellNumber == 0)
+	{
+		std::cout << "クリア";
+	}
+	else
+	{
+		std::cout << "ゲームオーバー";
+	}
+	
+	std::cout << "\x1b[2;1H";
+	std::cout << "どうする?";
+	std::cout << "\x1b[3;1H";
+	std::cout << " \x1b[92;5;0m>\x1b[0mもう一度遊ぶ  終了  違う人と遊ぶ  一人で遊ぶ";
+}
+
+// リザルト描画
+void MineSweeper::DrawResult()
+{
+	if (mucPreResultSelectNumber == mucResultSelectNumber)
+	{
+		return;
+	}
+	mucPreResultSelectNumber = mucResultSelectNumber;
+
+	std::cout << "\x1b[3;1H";
+	static std::string resultSelectString[4] = { "もう一度遊ぶ", "終了", "違う人と遊ぶ", "一人で遊ぶ" };
+	for (int i = 0; i < 4; i++)
+	{
+		if (i == mucResultSelectNumber)
+		{
+			std::cout << " \x1b[92;5;0m>\x1b[0m";
+		}
+		else
+		{
+			std::cout << "  ";
+		}
+
+		std::cout << resultSelectString[i];
+	}
+}
+
+/// <summary>
+/// リザルト選択決定
+/// </summary>
+void MineSweeper::ResultSelectDecision()
+{
+	if (mpKeyState->GetMineSweeperKeyDown(KEY_MINE_SWEEPER_TYPE::DECISION))
+	{
+		switch (mucResultSelectNumber)
+		{
+		case 0:// 続行
+			meNextGameState = GAME_STATE::GAME_SETTING;
+			Init();
+			break;
+
+		case 1:// 終了
+			mbGameLoopFlag = false;
+			break;
+
+		case 2:// 別の人と通信をつなぐ
+			break;
+
+		case 3:// 一人で遊ぶ
+			break;
 		}
 	}
 }

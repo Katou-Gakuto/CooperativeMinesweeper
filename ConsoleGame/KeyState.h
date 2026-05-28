@@ -43,7 +43,7 @@ private:
 	* 旗
 	* 数字1～9(疑い度用)
 	*/
-	BIT_FLAG<unsigned short> musMineSweeperFlags[static_cast<int>(FLAG_TYPE::MAX)];
+	BIT_FLAG<unsigned long> mulMineSweeperFlags[static_cast<int>(FLAG_TYPE::MAX)];
 
 
 public:
@@ -51,34 +51,34 @@ public:
 	/// 押し始めたマンスイーパー関連キーフラグを全取得(キーボード)
 	/// </summary>
 	/// <returns>ビットフラグ</returns>
-	inline BIT_FLAG<unsigned short> GetMineSweeperAllDownKeyFlags() const { return musMineSweeperFlags[static_cast<int>(FLAG_TYPE::DOWN)]; }
+	inline BIT_FLAG<unsigned long> GetMineSweeperAllDownKeyFlags() const { return mulMineSweeperFlags[static_cast<int>(FLAG_TYPE::DOWN)]; }
 
 	/// <summary>
 	/// 押しているマンスイーパー関連キーフラグを全取得(キーボード)
 	/// </summary>
 	/// <returns>ビットフラグ</returns>
-	inline BIT_FLAG<unsigned short> GetMineSweeperAllNowKeyFlags() const { return musMineSweeperFlags[static_cast<int>(FLAG_TYPE::NOW)]; }
+	inline BIT_FLAG<unsigned long> GetMineSweeperAllNowKeyFlags() const { return mulMineSweeperFlags[static_cast<int>(FLAG_TYPE::NOW)]; }
 
 	/// <summary>
 	/// 離したマンスイーパー関連キーフラグを全取得(キーボード)
 	/// </summary>
 	/// <returns>ビットフラグ</returns>
-	inline BIT_FLAG<unsigned short> GetMineSweeperAllUpKeyFlags() const { return musMineSweeperFlags[static_cast<int>(FLAG_TYPE::UP)]; }
+	inline BIT_FLAG<unsigned long> GetMineSweeperAllUpKeyFlags() const { return mulMineSweeperFlags[static_cast<int>(FLAG_TYPE::UP)]; }
 
 	/*-----【指定のマンスイーパー関連キーが押しているなら「true」を返す(キーボード)】-----*/
-	inline bool GetMineSweeperKey(int keyNumber) const { return musMineSweeperFlags[static_cast<int>(FLAG_TYPE::NOW)].GetFlag_BitShift(keyNumber); }
+	inline bool GetMineSweeperKey(int keyNumber) const { return mulMineSweeperFlags[static_cast<int>(FLAG_TYPE::NOW)].GetFlag_BitShift(keyNumber); }
 	/*【指定のマンスイーパー関連キーが押しているなら「true」を返す(キーボード)】*/
-	inline bool GetMineSweeperKey(KEY_MINE_SWEEPER_TYPE keyNumber) const { return musMineSweeperFlags[static_cast<int>(FLAG_TYPE::NOW)].GetFlag_BitShift(keyNumber); }
+	inline bool GetMineSweeperKey(KEY_MINE_SWEEPER_TYPE keyNumber) const { return mulMineSweeperFlags[static_cast<int>(FLAG_TYPE::NOW)].GetFlag_BitShift(keyNumber); }
 	/*----------------------------------------------------------------------------*/
 	/*-----【指定のマンスイーパー関連キーが押し始めた瞬間なら「true」を返す(キーボード)】-----*/
-	inline bool GetMineSweeperKeyDown(int keyNumber) const { return musMineSweeperFlags[static_cast<int>(FLAG_TYPE::DOWN)].GetFlag_BitShift(keyNumber); }
+	inline bool GetMineSweeperKeyDown(int keyNumber) const { return mulMineSweeperFlags[static_cast<int>(FLAG_TYPE::DOWN)].GetFlag_BitShift(keyNumber); }
 	/*【指定のマンスイーパー関連キーが押し始めた瞬間なら「true」を返す(キーボード)】*/
-	inline bool GetMineSweeperKeyDown(KEY_MINE_SWEEPER_TYPE keyNumber) const { return musMineSweeperFlags[static_cast<int>(FLAG_TYPE::DOWN)].GetFlag_BitShift(keyNumber); }
+	inline bool GetMineSweeperKeyDown(KEY_MINE_SWEEPER_TYPE keyNumber) const { return mulMineSweeperFlags[static_cast<int>(FLAG_TYPE::DOWN)].GetFlag_BitShift(keyNumber); }
 	/*--------------------------------------------------------------------------------*/
 	/*-----【指定のマンスイーパー関連キーが離した瞬間なら「true」を返す(キーボード)】-----*/
-	inline bool GetMineSweeperKeyUp(int keyNumber) const { return musMineSweeperFlags[static_cast<int>(FLAG_TYPE::UP)].GetFlag_BitShift(keyNumber); }
+	inline bool GetMineSweeperKeyUp(int keyNumber) const { return mulMineSweeperFlags[static_cast<int>(FLAG_TYPE::UP)].GetFlag_BitShift(keyNumber); }
 	/*【指定のマンスイーパー関連キーが離した瞬間なら「true」を返す(キーボード)】*/
-	inline bool GetMineSweeperKeyUp(KEY_MINE_SWEEPER_TYPE keyNumber) const { return musMineSweeperFlags[static_cast<int>(FLAG_TYPE::UP)].GetFlag_BitShift(keyNumber); }
+	inline bool GetMineSweeperKeyUp(KEY_MINE_SWEEPER_TYPE keyNumber) const { return mulMineSweeperFlags[static_cast<int>(FLAG_TYPE::UP)].GetFlag_BitShift(keyNumber); }
 	/*----------------------------------------------------------------------------*/
 		
 	/// <summary>

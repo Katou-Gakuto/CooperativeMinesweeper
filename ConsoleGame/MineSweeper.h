@@ -9,7 +9,7 @@
 
 class KeyState;
 /*協力マインスイーパー(数字が欠けてる)*/
-/*作業予定
+/*【作業予定】
 * キー取得　〇
 * マインスイーパー基礎 〇
 * 通信以外のゲームループ実装
@@ -37,6 +37,9 @@ private:
 
 	// 時間
 	TIME_DATA mstNowTimeData;
+
+	// ゲームオーバー時一つずつ爆発する時間
+	TIME_DATA mstPreGameOverExplosioTime;
 
 	// 1フレーム時間
 	static constexpr uint32_t mulOneFrameTime = 17;
@@ -68,10 +71,21 @@ private:
 	// ゲーム状態
 	GAME_STATE meGameState;
 
-	// 爆弾の数
-	unsigned char munBombNumber;
+	// 次のゲーム状態
+	GAME_STATE meNextGameState;
 
-	// 通信フラグ
+	// 開ける事が可能なセルの数
+	unsigned int munOpenPossibleCellNumber;
+
+	// 爆弾の数
+	unsigned int munBombNumber;
+
+	// リザルト選択ナンバー
+	unsigned char mucResultSelectNumber : 2;
+	// 前のリザルト選択ナンバー
+	unsigned char mucPreResultSelectNumber : 2;
+
+	// 通信フラグ いる?
 	bool mbCommunicationFlag;
 
 	// 通信終了フラグ
@@ -106,13 +120,19 @@ private:
 																								"\x1b[92;5;202m"
 																							   };
 
-	// TODO_: 別の場所にそしてstaticに　それとそれぞれ色変えて
+	// TODO_: 別の場所にそしてstaticに
 	// マインスイーパー用：周囲8マスの相対座標
-	const VECTOR_2 mstGridNeighborOffsetsPoss[8] = {
+	static constexpr VECTOR_2 GRID_NEIGHBOR_OFFSETS_POSS[8] = {
 		VECTOR_2(-1, -1), VECTOR_2(-1, 0), VECTOR_2(-1, 1),
-		VECTOR_2(0, -1),                  VECTOR_2(0, 1),
-		VECTOR_2(1, -1), VECTOR_2(1, 0), VECTOR_2(1, 1),
+		VECTOR_2( 0, -1),                  VECTOR_2( 0, 1),
+		VECTOR_2( 1, -1), VECTOR_2( 1, 0), VECTOR_2( 1, 1),
 	};
+
+
+	// TODO_: 別の場所にそしてstaticに
+	// マインスイーパ　フィールドサイズ(最大と最小)
+	static constexpr  VECTOR_2 MINE_SWEEPER_MIN = VECTOR_2(5, 5);
+	static constexpr  VECTOR_2 MINE_SWEEPER_MAX = VECTOR_2(50, 50);
 
 public:
 	MineSweeper();
@@ -162,12 +182,28 @@ private:
 	/// </summary>
 	void CommunicationDataGetProcess();
 
+	/// <summary>
+	/// セルのサイズと開始位置を設定
+	/// </summary>
+	void CellSizeAndStartPosSetting();
+
+	/// <summary>
+	/// 選択セル取得
+	/// </summary>
+	/// <returns>セル情報</returns>
 	inline ONE_CELL_DATA* GetSelectCellData() { return &mstAllCellData[mstSelectPos.y][mstSelectPos.x]; }
 
 	/// <summary>
 	/// 選択セル設定
 	/// </summary>
 	void SetSelectCell();
+
+	/// <summary>
+	/// キーによってベクトルを変更する
+	/// </summary>
+	/// <param name="changeVec">変更ベクトル</param>
+	/// <param name="max">変更値最大</param>
+	void ChangeVectorByKey(VECTOR_2* changeVec, VECTOR_2 max, VECTOR_2 min = VECTOR_2(0, 0));
 
 	/// <summary>
 	/// 全セルを設定
@@ -188,6 +224,26 @@ private:
 	/// 選択セルを開ける
 	/// </summary>
 	void SelectCellOpen();
+
+	/// <summary>
+	/// 開ける事が可能なセルの数を減らす
+	/// </summary>
+	void ReduceOpenPossibleCellNumber();
+
+	/// <summary>
+	/// リザルト設定
+	/// </summary>
+	void SetResult();
+
+	/// <summary>
+	/// リザルト描画
+	/// </summary>
+	void DrawResult();
+
+	/// <summary>
+	/// リザルト選択決定
+	/// </summary>
+	void ResultSelectDecision();
 
 	/// <summary>
 	/// 全セル描画
