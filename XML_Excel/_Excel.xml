@@ -82,7 +82,7 @@ MSG構造体
    </returnExplanation>
    </member>
    <member className="KeyState">
-   <functionName>GetMineSweeperAllUpKeyFlags_Board</functionName>
+   <functionName>GetMineSweeperAllUpKeyFlags</functionName>
    <explanations>
 離したマンスイーパー関連キーフラグを全取得(キーボード)
    </explanations>
@@ -91,7 +91,7 @@ MSG構造体
    </returnExplanation>
    </member>
    <member className="KeyState">
-   <functionName>GetMineSweeperAllNowKeyFlags_Board</functionName>
+   <functionName>GetMineSweeperAllNowKeyFlags</functionName>
    <explanations>
 押しているマンスイーパー関連キーフラグを全取得(キーボード)
    </explanations>
@@ -100,7 +100,7 @@ MSG構造体
    </returnExplanation>
    </member>
    <member className="KeyState">
-   <functionName>GetMineSweeperAllDownKeyFlags_Board</functionName>
+   <functionName>GetMineSweeperAllDownKeyFlags</functionName>
    <explanations>
 押し始めたマンスイーパー関連キーフラグを全取得(キーボード)
    </explanations>
@@ -119,6 +119,27 @@ MSG構造体
    <explanations>
 キー状態更新
    </explanations>
+   </member>
+   <member className="MineSweeper">
+   <functionName>IsOutMineSweeperField</functionName>
+   <explanations>
+マインスイーパーのフィールド外か調べる
+   </explanations>
+   <returnExplanation>
+フィールド外なら「true」
+   </returnExplanation>
+   <variable0>確認するポジションX</variable0>
+   <variable1>確認するポジションY</variable1>
+   </member>
+   <member className="MineSweeper">
+   <functionName>IsOutMineSweeperField</functionName>
+   <explanations>
+マインスイーパーのフィールド外か調べる
+   </explanations>
+   <returnExplanation>
+フィールド外なら「true」
+   </returnExplanation>
+   <variable0>確認するポジション</variable0>
    </member>
    <member className="MineSweeper">
    <functionName>SetDrawPos_MineSweeperField</functionName>
@@ -150,9 +171,27 @@ MSG構造体
    </explanations>
    </member>
    <member className="MineSweeper">
+   <functionName>SelectCellOpen</functionName>
+   <explanations>
+選択セルを開ける
+   </explanations>
+   </member>
+   <member className="MineSweeper">
    <functionName>CellProcess</functionName>
    <explanations>
 セル処理
+   </explanations>
+   </member>
+   <member className="MineSweeper">
+   <functionName>StartMineSweeper</functionName>
+   <explanations>
+マインスイーパー開始
+   </explanations>
+   </member>
+   <member className="MineSweeper">
+   <functionName>AllCellSetting</functionName>
+   <explanations>
+全セルを設定
    </explanations>
    </member>
    <member className="MineSweeper">

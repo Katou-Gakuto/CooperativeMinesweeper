@@ -238,7 +238,6 @@ void XmlArrange::RegisterClassFunction(std::string line)
         classNameCount++;
     }
 
-    // TODO: class‚É‘®‚µ‚Ä‚¢‚È‚¢ŠÖ”‚É”½‰‚µ‚È‚¢‚æ‚¤‚·‚é
     // class–³‚µ
     if (line.size() <= classNameCount)
     {

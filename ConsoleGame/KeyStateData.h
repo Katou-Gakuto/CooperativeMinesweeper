@@ -32,6 +32,7 @@ enum class KEY_MINE_SWEEPER_TYPE
 	DOWN,	// 下
 	LEFT,	// 左
 	RIGHT,	// 右
+	MOVE,	// 移動
 
 	OPEN,// 開ける
 	FLAG,// 旗
@@ -47,6 +48,7 @@ enum class KEY_MINE_SWEEPER_TYPE
 
 	SUSPICION,		// 疑い
 
+	SCREEN_RESET,	// 画面リセット
 };
 
 

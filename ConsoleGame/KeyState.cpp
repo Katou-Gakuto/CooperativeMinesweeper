@@ -87,6 +87,9 @@ void KeyState::SetKey_MineSweeper()
 			// 右
 			musMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= ((GetWordKeyDown_Board(KEY_BOARD_WORD::D)           ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::RIGHT);
 			musMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= ((GetWordKeyDown_Board(KEY_BOARD_WORD::ARROW_RIGHT) ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::RIGHT);
+
+			// 移動(どれか)
+			musMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= (((musMineSweeperFlags[(int)FLAG_TYPE::NOW].GetNumber(0xf, KEY_MINE_SWEEPER_TYPE::UP) != 0) ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::MOVE);
 		}
 
 		// セル処理キー
@@ -111,6 +114,9 @@ void KeyState::SetKey_MineSweeper()
 			// 疑う(どれか)
 			musMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= (((musMineSweeperFlags[(int)FLAG_TYPE::NOW].GetNumber(0x1ff, KEY_MINE_SWEEPER_TYPE::SUSPICION_1) != 0) ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::SUSPICION);
 		}
+
+		// 画面リセット
+		musMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= (((GetWordKeyDown_Board(KEY_BOARD_WORD::R) && GetSpecialKeyDown_Board(KEY_BOARD_SPECIAL::CTRL_LEFT_AND_RIGHT)) ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::SCREEN_RESET);
 	}
 
 	// downとupを設定

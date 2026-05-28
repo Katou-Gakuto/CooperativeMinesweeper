@@ -136,9 +136,9 @@ struct ONE_CELL_DATA
 
 	std::string escapeSequenceString;	// エスケープシーケンス文字列
 
-	bool drawUpdateFlag;	// 描画更新フラグ
-	bool bombFlag;			// 爆弾フラグ
-	bool drawNumberFlag;	// 数字描画フラグ
+	bool cellDataChangeFlag;	// セル情報変更フラグ
+	bool bombFlag;				// 爆弾フラグ
+	bool drawNumberFlag;		// 数字描画フラグ
 
 	ONE_CELL_DATA()
 	: cellState(CELL_STATE::CLOSE)
@@ -146,9 +146,9 @@ struct ONE_CELL_DATA
 	, explosionDesignNumber(0)
 	, preExplosionDesignTime(TIME_DATA())
 	, escapeSequenceString("")
-	, drawUpdateFlag(true)
+	, cellDataChangeFlag(true)
 	, bombFlag(false)
-	, drawNumberFlag(false)
+	, drawNumberFlag(true)//false)
 	{
 	}
 };

@@ -1,5 +1,6 @@
 #pragma once
 #include <mutex>
+#include <random>
 #include <thread>
 #include <vector>
 
@@ -9,18 +10,23 @@
 class KeyState;
 /*協力マインスイーパー(数字が欠けてる)*/
 /*
+* // たぶん5月20日くらいから作っている
 * キー取得　〇
 * マインスイーパー基礎
 * ホストが基本設定時は主導
 * マインスイーパプレーンを通信で
 * マインスイーパー欠けを通信で
-* コメント機能　→　フラッグとは別にこことここを迷っているを出す
+* コメント機能　→　フラッグとは別にこことここを疑っているを出す
+* 余裕があれば音を出す
 */
 
 // マインスイーパー
 class MineSweeper
 {
 private:
+	// 乱数生成用(メルセンヌ・ツイスター)
+	std::mt19937 mmtRandMT;
+
 	// キー状態
 	KeyState* mpKeyState;
 
@@ -57,6 +63,9 @@ private:
 	// ゲーム状態
 	GAME_STATE meGameState;
 
+	// 爆弾の数
+	unsigned char munBombNumber;
+
 	// 通信フラグ
 	bool mbCommunicationFlag;
 
@@ -72,12 +81,13 @@ private:
 	// 爆発絵柄最大数
 	static constexpr unsigned int EXPLOSION_DESIGN_MAX = 4;
 	// 爆発絵柄
-	static constexpr char EXPLOSION_DESIGN[EXPLOSION_DESIGN_MAX] = { '.', '*', 'X', '#'};
+	static constexpr char EXPLOSION_DESIGN[EXPLOSION_DESIGN_MAX] = { '*', '@', '#', ' '};
 
 	// 疑いエスケープシーケンス最大数
 	static constexpr unsigned int SUSPICION_ESCAPE_SEQUENCE_MAX = 9;
 	// エスケープシーケンス最大数
 	static constexpr unsigned int ESCAPE_SEQUENCE_MAX = 16;
+	// TODO_: 別の場所にそしてstaticに　それとそれぞれ色変えて
 	// 疑いエスケープシーケンス
 	const char SUSPICION_ESCAPE_SEQUENCE[SUSPICION_ESCAPE_SEQUENCE_MAX][ESCAPE_SEQUENCE_MAX] = {
 																								"\x1b[92;5;202m",
@@ -90,6 +100,14 @@ private:
 																								"\x1b[92;5;202m",
 																								"\x1b[92;5;202m"
 																							   };
+
+	// TODO_: 別の場所にそしてstaticに　それとそれぞれ色変えて
+	// マインスイーパー用：周囲8マスの相対座標
+	const VECTOR_2 mstGridNeighborOffsetsPoss[8] = {
+		VECTOR_2(-1, -1), VECTOR_2(-1, 0), VECTOR_2(-1, 1),
+		VECTOR_2(0, -1),                  VECTOR_2(0, 1),
+		VECTOR_2(1, -1), VECTOR_2(1, 0), VECTOR_2(1, 1),
+	};
 
 public:
 	MineSweeper();
@@ -139,15 +157,32 @@ private:
 	/// </summary>
 	void CommunicationDataGetProcess();
 
+	inline ONE_CELL_DATA* GetSelectCellData() { return &mstAllCellData[mstSelectPos.y][mstSelectPos.x]; }
+
 	/// <summary>
 	/// 選択セル設定
 	/// </summary>
 	void SetSelectCell();
 
 	/// <summary>
+	/// 全セルを設定
+	/// </summary>
+	void AllCellSetting();
+
+	/// <summary>
+	/// マインスイーパー開始
+	/// </summary>
+	void StartMineSweeper();
+
+	/// <summary>
 	/// セル処理
 	/// </summary>
 	void CellProcess();
+
+	/// <summary>
+	/// 選択セルを開ける
+	/// </summary>
+	void SelectCellOpen();
 
 	/// <summary>
 	/// 全セル描画
@@ -173,4 +208,18 @@ private:
 	/// <param name="x">描画座標X(マインスイーパー状のセル)</param>
 	/// <param name="y">描画座標Y(マインスイーパー状のセル)</param>
 	void SetDrawPos_MineSweeperField(int x, int y);
+
+	/// <summary>
+	/// マインスイーパーのフィールド外か調べる
+	/// </summary>
+	/// <param name="pos">確認するポジション</param>
+	/// <returns>フィールド外なら「true」</returns>
+	bool IsOutMineSweeperField(VECTOR_2 pos) const;
+	/// <summary>
+	/// マインスイーパーのフィールド外か調べる
+	/// </summary>
+	/// <param name="x">確認するポジションX</param>
+	/// <param name="y">確認するポジションY</param>
+	/// <returns>フィールド外なら「true」</returns>
+	inline bool IsOutMineSweeperField(int x, int y) const { return IsOutMineSweeperField(VECTOR_2(x, y)); }
 };
