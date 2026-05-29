@@ -110,15 +110,19 @@ void KeyState::SetKey_MineSweeper()
 			mulMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= ((GetWordKey_Board(KEY_BOARD_WORD::_7) ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::SUSPICION_7);
 			mulMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= ((GetWordKey_Board(KEY_BOARD_WORD::_8) ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::SUSPICION_8);
 			mulMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= ((GetWordKey_Board(KEY_BOARD_WORD::_9) ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::SUSPICION_9);
+			mulMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= ((GetWordKey_Board(KEY_BOARD_WORD::_0) ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::SUSPICION_0);
 			
 			// 疑う(どれか)
-			mulMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= (((mulMineSweeperFlags[(int)FLAG_TYPE::NOW].GetNumber(0x1ff, KEY_MINE_SWEEPER_TYPE::SUSPICION_1) != 0) ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::SUSPICION);
+			mulMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= (((mulMineSweeperFlags[(int)FLAG_TYPE::NOW].GetNumber(0x3ff, KEY_MINE_SWEEPER_TYPE::SUSPICION_1) != 0) ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::SUSPICION);
 		}
 
 		// 画面リセット
 		mulMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= (((GetWordKey_Board(KEY_BOARD_WORD::R) && GetSpecialKey_Board(KEY_BOARD_SPECIAL::CTRL_LEFT_AND_RIGHT)) ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::SCREEN_RESET);
 		
 		// ゲーム開始
+		mulMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= (((GetWordKey_Board(KEY_BOARD_WORD::Q) && GetWordKey_Board(KEY_BOARD_WORD::P)) ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::GAME_START);
+
+		// 決定
 		mulMineSweeperFlags[(int)FLAG_TYPE::NOW].flags |= ((GetSpecialKey_Board(KEY_BOARD_SPECIAL::ENTER) ? 1u : 0u) << (int)KEY_MINE_SWEEPER_TYPE::DECISION);
 
 		// マインスイーパーフィールドサイズ変更キー

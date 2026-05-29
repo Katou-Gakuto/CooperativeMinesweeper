@@ -171,15 +171,21 @@ MSG構造体
    </explanations>
    </member>
    <member className="MineSweeper">
+   <functionName>DrawResult</functionName>
+   <explanations>
+リザルト描画
+   </explanations>
+   </member>
+   <member className="MineSweeper">
    <functionName>ResultSelectDecision</functionName>
    <explanations>
 リザルト選択決定
    </explanations>
    </member>
    <member className="MineSweeper">
-   <functionName>DrawResult</functionName>
+   <functionName>ResultSelectChange</functionName>
    <explanations>
-リザルト描画
+リザルト選択変更
    </explanations>
    </member>
    <member className="MineSweeper">
@@ -195,9 +201,9 @@ MSG構造体
    </explanations>
    </member>
    <member className="MineSweeper">
-   <functionName>SelectCellOpen</functionName>
+   <functionName>CellOpen</functionName>
    <explanations>
-選択セルを開ける
+セルを開ける
    </explanations>
    </member>
    <member className="MineSweeper">
@@ -245,6 +251,62 @@ MSG構造体
    <functionName>CellSizeAndStartPosSetting</functionName>
    <explanations>
 セルのサイズと開始位置を設定
+   </explanations>
+   </member>
+   <member className="MineSweeper">
+   <functionName>CommunicationCutting</functionName>
+   <explanations>
+通信切断
+   </explanations>
+   </member>
+   <member className="MineSweeper">
+   <functionName>CommunicationSetVectorCharToInt</functionName>
+   <explanations>
+通信情報設定　vectorChar→int
+   </explanations>
+   <variable0>設定される変数</variable0>
+   <variable1>入力値</variable1>
+   <variable2>入力開始個所</variable2>
+   </member>
+   <member className="MineSweeper">
+   <functionName>CommunicationCharDataToCommunicationStructData</functionName>
+   <explanations>
+通信情報　char→構造体
+   </explanations>
+   <returnExplanation>
+通信情報構造体
+   </returnExplanation>
+   <variable0>通信情報char</variable0>
+   </member>
+   <member className="MineSweeper">
+   <functionName>CommunicationSetIntToVectorChar</functionName>
+   <explanations>
+通信情報設定　int→vectorChar
+   </explanations>
+   <variable0>入力値</variable0>
+   <variable1>設定される変数</variable1>
+   </member>
+   <member className="MineSweeper">
+   <functionName>CommunicationStructDataToCommunicationCharData</functionName>
+   <explanations>
+通信情報　構造体→char
+   </explanations>
+   <returnExplanation>
+通信情報char
+   </returnExplanation>
+   <variable0>通信情報構造体</variable0>
+   </member>
+   <member className="MineSweeper">
+   <functionName>CommunicationSendData</functionName>
+   <explanations>
+通信相手に情報を送る
+   </explanations>
+   <variable0>1通信で送る情報</variable0>
+   </member>
+   <member className="MineSweeper">
+   <functionName>CommunicationReceivedData</functionName>
+   <explanations>
+受け取った通信情報を処理する
    </explanations>
    </member>
    <member className="MineSweeper">

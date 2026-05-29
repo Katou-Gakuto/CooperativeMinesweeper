@@ -136,6 +136,7 @@
   <ItemGroup>
     <ClInclude Include="..\XML_Excel\XmlArrange.h" />
     <ClInclude Include="BitFlag.h" />
+    <ClInclude Include="CommunicationData.h" />
     <ClInclude Include="KeyState.h" />
     <ClInclude Include="KeyStateData.h" />
     <ClInclude Include="MineSweeper.h" />

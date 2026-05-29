@@ -4,6 +4,7 @@
 #include <thread>
 #include <vector>
 
+#include "CommunicationData.h"
 #include "MineSweeperData.h"
 #include "TimeData.h"
 
@@ -92,7 +93,7 @@ private:
 	std::vector<std::vector<ONE_CELL_DATA>> mstAllCellData;
 
 	// 通信情報
-	std::vector<COMMUNICATION_ONE_CELL_DATA> mstCommunicationOneCellData;
+	std::vector<ONE_COMMUNICATION_DATA> mstOneCommunicationData;
 
 	// 通信情報ミューテックス
 	std::mutex mmtCommunicationDataMutex;
@@ -116,11 +117,11 @@ private:
 	unsigned int munBombNumber;
 
 	// リザルト選択ナンバー
-	unsigned char mucResultSelectNumber : 2;
+	char mucResultSelectNumber;
 	// 前のリザルト選択ナンバー
-	unsigned char mucPreResultSelectNumber : 2;
+	char mucPreResultSelectNumber;
 
-	// 通信フラグ いる?
+	// 通信フラグ
 	bool mbCommunicationFlag;
 
 	// 通信終了フラグ
@@ -128,6 +129,9 @@ private:
 
 	// ホストフラグ
 	bool mbHostFlag;
+
+	// ゲームルール決定フラグ
+	bool mbGameRuleDecisionFlag;
 
 	// ゲーム中フラグ
 	bool mbGameLoopFlag;
@@ -138,7 +142,7 @@ private:
 	static constexpr char EXPLOSION_DESIGN[EXPLOSION_DESIGN_MAX] = { '*', '@', '#', ' '};
 
 	// 疑いエスケープシーケンス最大数
-	static constexpr unsigned int SUSPICION_ESCAPE_SEQUENCE_MAX = 9;
+	static constexpr unsigned int SUSPICION_ESCAPE_SEQUENCE_MAX = 10;
 	// エスケープシーケンス最大数
 	static constexpr unsigned int ESCAPE_SEQUENCE_MAX = 16;
 	// TODO_: 別の場所にそしてstaticに　それとそれぞれ色変えて
@@ -152,7 +156,8 @@ private:
 																								"\x1b[92;5;202m",
 																								"\x1b[92;5;202m",
 																								"\x1b[92;5;202m",
-																								"\x1b[92;5;202m"
+																								"\x1b[92;5;202m",
+																								"\x1b[0m"
 																							   };
 
 	// TODO_: 別の場所にそしてstaticに
@@ -218,6 +223,51 @@ private:
 	void CommunicationDataGetProcess();
 
 	/// <summary>
+	/// 受け取った通信情報を処理する
+	/// </summary>
+	void CommunicationReceivedData();
+
+	/// <summary>
+	/// 通信相手に情報を送る
+	/// </summary>
+	/// <param name="oneCommunicationData">1通信で送る情報</param>
+	void CommunicationSendData(ONE_COMMUNICATION_DATA& oneCommunicationData);
+
+	/// <summary>
+	/// 通信情報　構造体→char
+	/// </summary>
+	/// <param name="oneCommunicationData">通信情報構造体</param>
+	/// <returns>通信情報char</returns>
+	std::vector<char> CommunicationStructDataToCommunicationCharData(ONE_COMMUNICATION_DATA oneCommunicationData);
+
+	/// <summary>
+	/// 通信情報設定　int→vectorChar
+	/// </summary>
+	/// <param name="number">入力値</param>
+	/// <param name="vectorChar">設定される変数</param>
+	void CommunicationSetIntToVectorChar(int number, std::vector<char>* vectorChar);
+
+	/// <summary>
+	/// 通信情報　char→構造体
+	/// </summary>
+	/// <param name="communicationCharData">通信情報char</param>
+	/// <returns>通信情報構造体</returns>
+	ONE_COMMUNICATION_DATA CommunicationCharDataToCommunicationStructData(std::vector<char>& communicationCharData);
+
+	/// <summary>
+	/// 通信情報設定　vectorChar→int
+	/// </summary>
+	/// <param name="number">設定される変数</param>
+	/// <param name="vectorChar">入力値</param>
+	/// <param name="vectorCharIndex">入力開始個所</param>
+	void CommunicationSetVectorCharToInt(int* number, std::vector<char> vectorChar, int vectorCharIndex);
+
+	/// <summary>
+	/// 通信切断
+	/// </summary>
+	void CommunicationCutting();
+
+	/// <summary>
 	/// セルのサイズと開始位置を設定
 	/// </summary>
 	void CellSizeAndStartPosSetting();
@@ -256,9 +306,9 @@ private:
 	void CellProcess();
 
 	/// <summary>
-	/// 選択セルを開ける
+	/// セルを開ける
 	/// </summary>
-	void SelectCellOpen();
+	void CellOpen(VECTOR_2 openCellPos);
 
 	/// <summary>
 	/// 開ける事が可能なセルの数を減らす
@@ -271,14 +321,19 @@ private:
 	void SetResult();
 
 	/// <summary>
-	/// リザルト描画
+	/// リザルト選択変更
 	/// </summary>
-	void DrawResult();
+	void ResultSelectChange();
 
 	/// <summary>
 	/// リザルト選択決定
 	/// </summary>
 	void ResultSelectDecision();
+
+	/// <summary>
+	/// リザルト描画
+	/// </summary>
+	void DrawResult();
 
 	/// <summary>
 	/// 全セル描画
@@ -296,14 +351,14 @@ private:
 	/// 描画ポジション設定 マインスイーパーフィールド
 	/// </summary>
 	/// <param name="pos">描画座標(マインスイーパー状のセル)</param>
-	void SetDrawPos_MineSweeperField(VECTOR_2 pos);
+	void SetDrawPos_MineSweeperField(VECTOR_2 pos) const;
 
 	/// <summary>
 	/// 描画ポジション設定 マインスイーパーフィールド
 	/// </summary>
 	/// <param name="x">描画座標X(マインスイーパー状のセル)</param>
 	/// <param name="y">描画座標Y(マインスイーパー状のセル)</param>
-	void SetDrawPos_MineSweeperField(int x, int y);
+	void SetDrawPos_MineSweeperField(int x, int y) const;
 
 	/// <summary>
 	/// マインスイーパーのフィールド外か調べる

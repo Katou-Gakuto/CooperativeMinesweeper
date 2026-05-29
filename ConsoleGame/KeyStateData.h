@@ -45,10 +45,13 @@ enum class KEY_MINE_SWEEPER_TYPE
 	SUSPICION_7,	// 疑い7
 	SUSPICION_8,	// 疑い8
 	SUSPICION_9,	// 疑い9
+	SUSPICION_0,	// 疑い0
 
 	SUSPICION,		// 疑い
 
 	SCREEN_RESET,	// 画面リセット
+
+	GAME_START,	// ゲーム開始
 
 	DECISION,	// 決定
 

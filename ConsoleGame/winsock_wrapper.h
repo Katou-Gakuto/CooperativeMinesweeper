@@ -44,6 +44,7 @@ namespace WinsockWrapper {
     // サーバーとして待つか、クライアントとして繋ぎにいくかを中で自動判定するよ
     // ---------------------------------------------------------
     static bool Connect() {
+
         InitializeNetwork();
 
         // ホストかゲスト選択用
@@ -52,7 +53,10 @@ namespace WinsockWrapper {
         // 未接続フラグ
         bool unconnectedFlag = true;
 
+
         do {
+            system("cls"); // コンソール画面をクリア
+            std::cout << "\x1b[1; 1H";
             std::cout << "------------------------------------------\n";
             std::cout << "1: 部屋を作る (ホストになる)\n";
             std::cout << "2: 友達の部屋に入る (ゲストになる)\n";
@@ -122,25 +126,28 @@ namespace WinsockWrapper {
     // ---------------------------------------------------------
     // 魔法②：Send (文字列を送る)
     // ---------------------------------------------------------
-    static void Send(const std::string& message) {
+    static void Send(std::vector<char> message) {
         if (g_Socket == INVALID_SOCKET) return;
 
-        // 文字列の長さを送ってから、本体を送る（データがくっつくのを防ぐ簡易プロトコル）
-        // ※学生には見せない裏側の工夫
-        int len = static_cast<int>(message.length());
+        int len = message.size();
         send(g_Socket, (char*)&len, sizeof(int), 0);
+        send(g_Socket, message.data(), len, 0);
 
-        if (len > 0) {
-            send(g_Socket, message.c_str(), len, 0);
-        }
+        //// 文字列の長さを送ってから、本体を送る（データがくっつくのを防ぐ簡易プロトコル）
+        //// ※学生には見せない裏側の工夫
+        //int len = static_cast<int>(message.length());
+
+        //if (len > 0) {
+        //    send(g_Socket, message.c_str(), len, 0);
+        //}
     }
 
     // ---------------------------------------------------------
     // 魔法③：Receive (文字列を受け取る)
     // ※データが来るまでここで「待ち（ブロック）」が発生するよ！
     // ---------------------------------------------------------
-    static std::string Receive() {
-        if (g_Socket == INVALID_SOCKET) return "";
+    static std::vector<char> Receive() {
+        if (g_Socket == INVALID_SOCKET) return std::vector<char>();
 
         int len = 0;
         // まず文字数を受け取る
@@ -148,7 +155,7 @@ namespace WinsockWrapper {
 
         if (result <= 0 || len <= 0) {
             // 相手が切断したか、エラー
-            return "";
+            return std::vector<char>();
         }
 
         // 次に文字数分の本体を受け取る
@@ -156,10 +163,10 @@ namespace WinsockWrapper {
         result = recv(g_Socket, buffer.data(), len, 0);
 
         if (result <= 0) {
-            return "";
+            return std::vector<char>();
         }
 
-        return std::string(buffer.data());
+        return buffer;
     }
 
     // ---------------------------------------------------------
@@ -178,8 +185,8 @@ namespace WinsockWrapper {
 // 学生が使うためのグローバル関数エイリアス
 // =========================================================================
 inline static bool Connect() { return WinsockWrapper::Connect(); }
-inline static void Send(const std::string& msg) { WinsockWrapper::Send(msg); }
-inline static std::string Receive() { return WinsockWrapper::Receive(); }
+inline static void Send(std::vector<char> msg) { WinsockWrapper::Send(msg); }
+inline static std::vector<char> Receive() { return WinsockWrapper::Receive(); }
 inline static void CleanupNetwork() { WinsockWrapper::Cleanup(); }
 
 #endif // WINSOCK_WRAPPER_H

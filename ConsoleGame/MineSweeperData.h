@@ -12,7 +12,7 @@ enum class GAME_STATE
 };
 
 // セル状態
-enum class CELL_STATE
+enum class CELL_STATE : char
 {
 	OPEN = 0,			// 開く
 	CLOSE,				// 閉じる
@@ -36,6 +36,7 @@ enum class CELL_PROCESS_TYPE
 	SUSPICION_7,		// 疑う7
 	SUSPICION_8,		// 疑う8
 	SUSPICION_9,		// 疑う9
+	SUSPICION_0,		// 疑う0
 };
 
 // ベクトル
@@ -153,9 +154,9 @@ struct ONE_CELL_DATA
 	}
 };
 
-// 通信用一セルの情報
-struct COMMUNICATION_ONE_CELL_DATA
+// ゲームルール
+struct GAME_RULE
 {
-	VECTOR_2 dataPos;	// 情報の座標
-	ONE_CELL_DATA oneGridData;	// 一セルの情報
+	VECTOR_2 fieldSize;	// フィールドの大きさ
+	VECTOR_2 startPos;	// 開始地点
 };
