@@ -157,6 +157,17 @@ MSG構造体
    <variable0>描画座標(マインスイーパー状のセル)</variable0>
    </member>
    <member className="MineSweeper">
+   <functionName>DrawSelectPos</functionName>
+   <explanations>
+選択ポジション描画
+   </explanations>
+   <variable0>自分の現在の選択座標</variable0>
+   <variable1>自分の前の選択座標</variable1>
+   <variable2>通信相手の現在の選択座標</variable2>
+   <variable3>通信相手の前の選択座標</variable3>
+   <variable4>描画種類</variable4>
+   </member>
+   <member className="MineSweeper">
    <functionName>DrawOneCell</functionName>
    <explanations>
 一セル描画

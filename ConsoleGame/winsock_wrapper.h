@@ -102,6 +102,11 @@ namespace WinsockWrapper {
                 std::string ip;
                 std::getline(std::cin, ip);
 
+                if (ip == "-1")
+                {
+                    ip = "127.0.0.1";
+                }
+
                 g_Socket = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
 
                 sockaddr_in serverAddr;

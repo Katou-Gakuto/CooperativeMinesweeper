@@ -1,6 +1,42 @@
 #pragma once
 #include "TimeData.h"
 
+// プレイヤー種類
+enum PLAYER_TYPE
+{
+	MY_PLAYER = 0,
+	COMMUNICATION_PLAYER,
+	PLAYER_MAX
+};
+
+// 疑いエスケープシーケンス種類
+enum SUSPICION_ESCAPE_SEQUENCE_TYPE
+{
+	SUSPICION_ESCAPE_SEQUENCE_0 = 0,
+	SUSPICION_ESCAPE_SEQUENCE_1,
+	SUSPICION_ESCAPE_SEQUENCE_2,
+	SUSPICION_ESCAPE_SEQUENCE_3,
+	SUSPICION_ESCAPE_SEQUENCE_4,
+	SUSPICION_ESCAPE_SEQUENCE_5,
+	SUSPICION_ESCAPE_SEQUENCE_6,
+	SUSPICION_ESCAPE_SEQUENCE_7,
+	SUSPICION_ESCAPE_SEQUENCE_8,
+	SUSPICION_ESCAPE_SEQUENCE_9,
+	SUSPICION_ESCAPE_SEQUENCE_MAX,
+
+	COMMUNICATION_SUSPICION_ESCAPE_SEQUENCE_0 = SUSPICION_ESCAPE_SEQUENCE_TYPE::SUSPICION_ESCAPE_SEQUENCE_MAX,
+	COMMUNICATION_SUSPICION_ESCAPE_SEQUENCE_1,
+	COMMUNICATION_SUSPICION_ESCAPE_SEQUENCE_2,
+	COMMUNICATION_SUSPICION_ESCAPE_SEQUENCE_3,
+	COMMUNICATION_SUSPICION_ESCAPE_SEQUENCE_4,
+	COMMUNICATION_SUSPICION_ESCAPE_SEQUENCE_5,
+	COMMUNICATION_SUSPICION_ESCAPE_SEQUENCE_6,
+	COMMUNICATION_SUSPICION_ESCAPE_SEQUENCE_7,
+	COMMUNICATION_SUSPICION_ESCAPE_SEQUENCE_8,
+	COMMUNICATION_SUSPICION_ESCAPE_SEQUENCE_9,
+	COMMUNICATION_SUSPICION_ESCAPE_SEQUENCE_MAX
+};
+
 // ゲーム状態
 enum class GAME_STATE
 {
@@ -9,6 +45,14 @@ enum class GAME_STATE
 	GAME_LOOP,				// ゲームループ
 	GAME_OVER_EXPLOSION,	// ゲームオーバー(爆発中)
 	RESULT,					// リザルト
+};
+
+// 描画種類
+enum class DRAW_TYPE
+{
+	ALL_DRAW = 0,
+	MY_DRAW,
+	COMMUNICATION_DRAW,
 };
 
 // セル状態
@@ -135,7 +179,7 @@ struct ONE_CELL_DATA
 
 	TIME_DATA preExplosionDesignTime;	// 前の爆発絵柄変更時間
 
-	std::string escapeSequenceString;	// エスケープシーケンス文字列
+	char escapeSequenceStringIndex;	// エスケープシーケンス文字列の添え字
 
 	bool cellDataChangeFlag;	// セル情報変更フラグ
 	bool bombFlag;				// 爆弾フラグ
@@ -146,7 +190,7 @@ struct ONE_CELL_DATA
 	, surroundingBombNumber(0)
 	, explosionDesignNumber(0)
 	, preExplosionDesignTime(TIME_DATA())
-	, escapeSequenceString("")
+	, escapeSequenceStringIndex(-1)
 	, cellDataChangeFlag(true)
 	, bombFlag(false)
 	, drawNumberFlag(true)//false)
@@ -159,4 +203,38 @@ struct GAME_RULE
 {
 	VECTOR_2 fieldSize;	// フィールドの大きさ
 	VECTOR_2 startPos;	// 開始地点
+	VECTOR_2 preSelectStartPos;	// 前の選択している開始地点
+
+	unsigned int openPossibleCellNumber;
+
+	GAME_RULE() = default;
+
+	GAME_RULE(VECTOR_2 FieldSize)
+	: fieldSize(FieldSize)
+	, startPos(VECTOR_2())
+	, preSelectStartPos(VECTOR_2())
+	, openPossibleCellNumber(0u)
+	{
+	}
+};
+
+// プレイヤーデータ
+struct PLAYER_DATA
+{
+	VECTOR_2 selectPos;				// 選択ポジション
+	VECTOR_2 preSelectPos;			// 前の選択ポジション
+
+	unsigned char selectNumber;		// 選択数
+	unsigned char preSelectNumber;	// 前の選択数
+
+	bool playerFlag;
+
+	PLAYER_DATA()
+	: selectPos(VECTOR_2())
+	, preSelectPos(VECTOR_2())
+	, selectNumber(0u)
+	, preSelectNumber(0u)
+	, playerFlag(false)
+	{
+	}
 };

@@ -39,6 +39,26 @@ class KeyState;
 4 | . . . . . |
   +-----------+
 * 
+#include <windows.h>
+
+void hideCursor() {
+    HANDLE hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
+    CONSOLE_CURSOR_INFO cursorInfo;
+
+    GetConsoleCursorInfo(hConsole, &cursorInfo);
+    cursorInfo.bVisible = FALSE; // 非表示
+    SetConsoleCursorInfo(hConsole, &cursorInfo);
+}
+
+void showCursor() {
+    HANDLE hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
+    CONSOLE_CURSOR_INFO cursorInfo;
+
+    GetConsoleCursorInfo(hConsole, &cursorInfo);
+    cursorInfo.bVisible = TRUE; // 表示
+    SetConsoleCursorInfo(hConsole, &cursorInfo);
+}
+* 
 * 通信構造メモ
 * main
 * {
@@ -94,14 +114,14 @@ private:
 	// 1フレーム時間
 	static constexpr uint32_t mulOneFrameTime = 17;
 
+	// プレイヤー情報
+	PLAYER_DATA mstPlayerDatas[PLAYER_TYPE::PLAYER_MAX];
+
 	// 描画ポジション
 	VECTOR_2 mstDrawPos;
 
-	// 選択ポジション
-	VECTOR_2 mstSelectPos;
-
-	// セルの最大数(縦と横の)
-	VECTOR_2 mstCellMax;
+	// ゲームルール
+	GAME_RULE mstGameRule;
 
 	// セル情報
 	std::vector<std::vector<ONE_CELL_DATA>> mstAllCellData;
@@ -124,16 +144,8 @@ private:
 	// 次のゲーム状態
 	GAME_STATE meNextGameState;
 
-	// 開ける事が可能なセルの数
-	unsigned int munOpenPossibleCellNumber;
-
 	// 爆弾の数
 	unsigned int munBombNumber;
-
-	// リザルト選択ナンバー
-	char mucResultSelectNumber;
-	// 前のリザルト選択ナンバー
-	char mucPreResultSelectNumber;
 
 	// 通信フラグ
 	bool mbCommunicationFlag;
@@ -155,24 +167,34 @@ private:
 	// 爆発絵柄
 	static constexpr char EXPLOSION_DESIGN[EXPLOSION_DESIGN_MAX] = { '*', '@', '#', ' '};
 
-	// 疑いエスケープシーケンス最大数
-	static constexpr unsigned int SUSPICION_ESCAPE_SEQUENCE_MAX = 10;
 	// エスケープシーケンス最大数
 	static constexpr unsigned int ESCAPE_SEQUENCE_MAX = 16;
 	// TODO_: 別の場所にそしてstaticに　それとそれぞれ色変えて
 	// 疑いエスケープシーケンス
-	const char SUSPICION_ESCAPE_SEQUENCE[SUSPICION_ESCAPE_SEQUENCE_MAX][ESCAPE_SEQUENCE_MAX] = {
-																								"\x1b[92;5;202m",
-																								"\x1b[92;5;202m",
-																								"\x1b[92;5;202m",
-																								"\x1b[92;5;202m",
-																								"\x1b[92;5;202m",
-																								"\x1b[92;5;202m",
-																								"\x1b[92;5;202m",
-																								"\x1b[92;5;202m",
-																								"\x1b[92;5;202m",
-																								"\x1b[0m"
-																							   };
+	const char SUSPICION_ESCAPE_SEQUENCE[SUSPICION_ESCAPE_SEQUENCE_TYPE::COMMUNICATION_SUSPICION_ESCAPE_SEQUENCE_MAX][ESCAPE_SEQUENCE_MAX] =
+	{
+	"\x1b[0m",
+	"\x1b[92;5;202m",
+	"\x1b[92;5;202m",
+	"\x1b[92;5;202m",
+	"\x1b[92;5;202m",
+	"\x1b[92;5;202m",
+	"\x1b[92;5;202m",
+	"\x1b[92;5;202m",
+	"\x1b[92;5;202m",
+	"\x1b[92;5;202m",
+
+	"\x1b[0m",
+	"\x1b[92;5;202m",
+	"\x1b[92;5;202m",
+	"\x1b[92;5;202m",
+	"\x1b[92;5;202m",
+	"\x1b[92;5;202m",
+	"\x1b[92;5;202m",
+	"\x1b[92;5;202m",
+	"\x1b[92;5;202m",
+	"\x1b[92;5;202m"
+	};
 
 	// TODO_: 別の場所にそしてstaticに
 	// マインスイーパー用：周囲8マスの相対座標
@@ -290,7 +312,7 @@ private:
 	/// 選択セル取得
 	/// </summary>
 	/// <returns>セル情報</returns>
-	inline ONE_CELL_DATA* GetSelectCellData() { return &mstAllCellData[mstSelectPos.y][mstSelectPos.x]; }
+	inline ONE_CELL_DATA* GetSelectCellData() { return &mstAllCellData[mstPlayerDatas[PLAYER_TYPE::MY_PLAYER].selectPos.y][mstPlayerDatas[PLAYER_TYPE::MY_PLAYER].selectPos.x]; }
 
 	/// <summary>
 	/// 選択セル設定
@@ -302,7 +324,7 @@ private:
 	/// </summary>
 	/// <param name="changeVec">変更ベクトル</param>
 	/// <param name="max">変更値最大</param>
-	void ChangeVectorByKey(VECTOR_2* changeVec, VECTOR_2 max, VECTOR_2 min = VECTOR_2(0, 0));
+	bool ChangeVectorByKey(VECTOR_2* changeVec, VECTOR_2 max, VECTOR_2 min = VECTOR_2(0, 0));
 
 	/// <summary>
 	/// 全セルを設定
@@ -360,6 +382,16 @@ private:
 	/// <param name="pos">描画座標</param>
 	/// <param name="sellData">セル情報</param>
 	void DrawOneCell(VECTOR_2 pos, ONE_CELL_DATA* sellData);
+
+	/// <summary>
+	/// 選択ポジション描画
+	/// </summary>
+	/// <param name="mySelectPos">自分の現在の選択座標</param>
+	/// <param name="preMySelectPos">自分の前の選択座標</param>
+	/// <param name="communicationSelectPos">通信相手の現在の選択座標</param>
+	/// <param name="preCommunicationSelectPos">通信相手の前の選択座標</param>
+	/// <param name="DrawType">描画種類</param>
+	void DrawSelectPos(VECTOR_2 mySelectPos, VECTOR_2 preMySelectPos, VECTOR_2 communicationSelectPos, VECTOR_2 preCommunicationSelectPos, DRAW_TYPE drawType = DRAW_TYPE::ALL_DRAW);
 
 	/// <summary>
 	/// 描画ポジション設定 マインスイーパーフィールド

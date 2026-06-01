@@ -56,8 +56,16 @@ enum class COMMUNICATION_TYPE : char
 // 通信用一セルの情報
 struct COMMUNICATION_ONE_CELL_DATA
 {
-	VECTOR_2 dataPos;	// 情報の座標
 	ONE_CELL_DATA oneGridData;	// 一セルの情報
+	VECTOR_2 dataPos;	// 情報の座標
+
+	COMMUNICATION_ONE_CELL_DATA() = default;
+
+	COMMUNICATION_ONE_CELL_DATA(ONE_CELL_DATA OneCellData, VECTOR_2 CellPos)
+	: oneGridData(OneCellData)
+	, dataPos(CellPos)
+	{
+	}
 };
 
 // 1通信情報
@@ -81,6 +89,42 @@ struct ONE_COMMUNICATION_DATA
 	, gameRule()
 	, selectPos()
 	, selectNumber()
+	{
+	}
+
+	ONE_COMMUNICATION_DATA(ONE_CELL_DATA CommunicationOneCellData, VECTOR_2 CommunicationCellPos)
+	: communicationDataType(COMMUNICATION_TYPE::CELL_DATA)
+	, oneCellData(COMMUNICATION_ONE_CELL_DATA(CommunicationOneCellData, CommunicationCellPos))
+	, gameRule()
+	, selectPos()
+	, selectNumber()
+	{
+	}
+
+	ONE_COMMUNICATION_DATA(GAME_RULE CommunicationGameRuleData)
+	: communicationDataType(COMMUNICATION_TYPE::GAME_RULE)
+	, oneCellData()
+	, gameRule(CommunicationGameRuleData)
+	, selectPos()
+	, selectNumber()
+	{
+	}
+
+	ONE_COMMUNICATION_DATA(VECTOR_2 CommunicationSelectPos)
+	: communicationDataType(COMMUNICATION_TYPE::SELECT_POS)
+	, oneCellData()
+	, gameRule()
+	, selectPos(CommunicationSelectPos)
+	, selectNumber()
+	{
+	}
+
+	ONE_COMMUNICATION_DATA(int CommunicationSelectNumber)
+	: communicationDataType(COMMUNICATION_TYPE::SELECTION)
+	, oneCellData()
+	, gameRule()
+	, selectPos()
+	, selectNumber(CommunicationSelectNumber)
 	{
 	}
 };
