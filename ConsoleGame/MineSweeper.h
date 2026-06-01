@@ -399,6 +399,13 @@ private:
 	void DrawOneCell(VECTOR_2 pos, ONE_CELL_DATA* sellData);
 
 	/// <summary>
+	/// フィールドサイズ変更時に範囲外となったフィールドの描画を削除する
+	/// </summary>
+	/// <param name="preFieldSize">前のフィールドサイズ</param>
+	/// <param name="fieldSize">現在のフィールドサイズ</param>
+	void CleanupFieldsAfterResize(VECTOR_2 preFieldSize, VECTOR_2 fieldSize);
+
+	/// <summary>
 	/// 選択ポジション描画
 	/// </summary>
 	/// <param name="mySelectPos">自分の現在の選択座標</param>

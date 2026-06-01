@@ -168,6 +168,14 @@ MSG構造体
    <variable4>描画種類</variable4>
    </member>
    <member className="MineSweeper">
+   <functionName>CleanupFieldsAfterResize</functionName>
+   <explanations>
+フィールドサイズ変更時に範囲外となったフィールドの描画を削除する
+   </explanations>
+   <variable0>前のフィールドサイズ</variable0>
+   <variable1>現在のフィールドサイズ</variable1>
+   </member>
+   <member className="MineSweeper">
    <functionName>DrawOneCell</functionName>
    <explanations>
 一セル描画

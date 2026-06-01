@@ -214,7 +214,7 @@ struct GAME_RULE
 	VECTOR_2 startPos;	// 開始地点
 	VECTOR_2 preSelectStartPos;	// 前の選択している開始地点
 
-	unsigned int openPossibleCellNumber;
+	int openPossibleCellNumber;
 
 	GAME_RULE() = default;
 

@@ -83,6 +83,7 @@ void MineSweeper::Init()
 		mstPlayerDatas[PLAYER_TYPE::MY_PLAYER].selectPos = VECTOR_2(0, 0);
 		munBombNumber = 0;
 		mbGameRuleDecisionFlag = false;
+		mstGameRule.preSelectStartPos = VECTOR_2(-1, -1);
 
 		// セルをすべて設定
 		AllCellSetting();
@@ -346,13 +347,29 @@ void MineSweeper::CommunicationReceivedData()
 			break;
 
 		case COMMUNICATION_TYPE::GAME_RULE:					// ゲームルール
+		{
+			// フィールドサイズ確認用
+			VECTOR_2 preFieldSize = mstGameRule.fieldSize;
 			// ゲームフィールドの大きさ
 			mstGameRule.fieldSize = oneCommunicationData.gameRule.fieldSize;
 			// ゲーム開始座標
 			mstGameRule.startPos = oneCommunicationData.gameRule.startPos;
-			system("cls"); // コンソール画面をクリア
-			// セルをすべて設定
-			AllCellSetting();
+			// 開けれるセルの数
+			mstGameRule.openPossibleCellNumber = oneCommunicationData.gameRule.openPossibleCellNumber;
+
+			if (preFieldSize != mstGameRule.fieldSize)
+			{
+				system("cls"); // コンソール画面をクリア
+				// セルをすべて設定
+				AllCellSetting();
+
+				// 範囲外のフィールド削除
+				CleanupFieldsAfterResize(preFieldSize, mstGameRule.fieldSize);
+
+				// 選択再描画
+				mstGameRule.preSelectStartPos = VECTOR_2(-1, -1);
+			}
+		}
 			break;
 
 		case COMMUNICATION_TYPE::GAME_RULE_DETERMINING:		// ゲームルール決定
@@ -429,7 +446,7 @@ std::vector<char> MineSweeper::CommunicationStructDataToCommunicationCharData(ON
 		break;
 
 	case COMMUNICATION_TYPE::GAME_RULE:					// ゲームルール
-		communicationCharData.reserve(17);// char(1バイト) + VECTOR_2(8バイト) + VECTOR_2(8バイト)
+		communicationCharData.reserve(21);// char(1バイト) + VECTOR_2(8バイト) + VECTOR_2(8バイト) + int(4バイト)
 		communicationCharData.push_back((char)oneCommunicationData.communicationDataType);
 		// ゲームフィールドの大きさ
 		CommunicationSetIntToVectorChar(oneCommunicationData.gameRule.fieldSize.x, &communicationCharData);
@@ -437,6 +454,8 @@ std::vector<char> MineSweeper::CommunicationStructDataToCommunicationCharData(ON
 		// ゲーム開始座標
 		CommunicationSetIntToVectorChar(oneCommunicationData.gameRule.startPos.x, &communicationCharData);
 		CommunicationSetIntToVectorChar(oneCommunicationData.gameRule.startPos.y, &communicationCharData);
+		// 開けれるセルの数
+		CommunicationSetIntToVectorChar(oneCommunicationData.gameRule.openPossibleCellNumber, &communicationCharData);
 		break;
 
 	case COMMUNICATION_TYPE::GAME_RULE_DETERMINING:		// ゲームルール決定
@@ -476,6 +495,12 @@ ONE_COMMUNICATION_DATA MineSweeper::CommunicationCharDataToCommunicationStructDa
 {
 	ONE_COMMUNICATION_DATA oneCommunicationData = ONE_COMMUNICATION_DATA();
 
+	if (communicationCharData.size() <= 0)
+	{
+		mbGameLoopFlag = false;
+		return oneCommunicationData;
+	}
+
 	// 通信種類取得
 	{
 		oneCommunicationData.communicationDataType = (COMMUNICATION_TYPE)communicationCharData[0];
@@ -511,6 +536,8 @@ ONE_COMMUNICATION_DATA MineSweeper::CommunicationCharDataToCommunicationStructDa
 		// ゲーム開始座標
 		CommunicationSetVectorCharToInt(&oneCommunicationData.gameRule.startPos.x, communicationCharData, 1 + (4 * 2));
 		CommunicationSetVectorCharToInt(&oneCommunicationData.gameRule.startPos.y, communicationCharData, 1 + (4 * 3));
+		// 開けれるセルの数
+		CommunicationSetVectorCharToInt(&oneCommunicationData.gameRule.openPossibleCellNumber, communicationCharData, 1 + (4 * 4));
 		break;
 
 	case COMMUNICATION_TYPE::GAME_RULE_DETERMINING:		// ゲームルール決定
@@ -561,6 +588,10 @@ void MineSweeper::CommunicationCutting()
 	mbCommunicationEndFlag = true;
 	mmtCommunicationFlagMutex.unlock();
 
+
+	// 相手のスレッド終了用に送る空を送る
+	Send(std::vector<char>());
+
 	// スレッド終了待ち
 	if (mtrCommunicationDataGetProcessThread.joinable())
 	{
@@ -599,27 +630,8 @@ void MineSweeper::CellSizeAndStartPosSetting()
 				// セルをすべて設定
 				AllCellSetting();
 
-				if (mstGameRule.fieldSize.x < preCellSize.x)
-				{
-					for (int y = 0; y < preCellSize.y; y++)
-					{
-						for (int x = (preCellSize.x - 1); x >= mstGameRule.fieldSize.x; x--)
-						{
-							std::cout << "\x1b[" << y + mstDrawPos.y + 1 << ";" << x + mstDrawPos.x + 1 << "H" << ' ';
-						}
-					}
-				}
-
-				if (mstGameRule.fieldSize.y < preCellSize.y)
-				{
-					for (int y = (preCellSize.y - 1); y >= mstGameRule.fieldSize.y; y--)
-					{
-						for (int x = 0; x < preCellSize.x; x++)
-						{
-							std::cout << "\x1b[" << y + mstDrawPos.y + 1 << ";" << x + mstDrawPos.x + 1 << "H" << ' ';
-						}
-					}
-				}
+				// 範囲外のフィールド削除
+				CleanupFieldsAfterResize(preCellSize, mstGameRule.fieldSize);
 			}
 
 
@@ -904,6 +916,10 @@ void MineSweeper::CellProcess()
 			for (int i = 0; i < 8; i++)
 			{
 				VECTOR_2 checkPos = mstPlayerDatas[PLAYER_TYPE::MY_PLAYER].selectPos + GRID_NEIGHBOR_OFFSETS_POSS[i];
+				if (IsOutMineSweeperField(checkPos))
+				{
+					continue;
+				}
 				if (mstAllCellData[checkPos.y][checkPos.x].cellState == CELL_STATE::FLAG_INSTALLATION)
 				{
 					flagCount++;
@@ -916,6 +932,10 @@ void MineSweeper::CellProcess()
 			for (int i = 0; i < 8; i++)
 			{
 				VECTOR_2 checkPos = mstPlayerDatas[PLAYER_TYPE::MY_PLAYER].selectPos + GRID_NEIGHBOR_OFFSETS_POSS[i];
+				if (IsOutMineSweeperField(checkPos))
+				{
+					continue;
+				}
 				if (mstAllCellData[checkPos.y][checkPos.x].cellState == CELL_STATE::CLOSE)
 				{
 					// セルを開ける
@@ -1217,15 +1237,44 @@ void MineSweeper::DrawOneCell(VECTOR_2 pos, ONE_CELL_DATA* sellData)
 	sellData->cellDataChangeFlag = false;
 }
 
+// フィールドサイズ変更時に範囲外となったフィールドの描画を削除する
+void MineSweeper::CleanupFieldsAfterResize(VECTOR_2 preFieldSize, VECTOR_2 fieldSize)
+{
+	if (fieldSize.x < preFieldSize.x)
+	{
+		for (int y = 0; y < preFieldSize.y; y++)
+		{
+			for (int x = (preFieldSize.x - 1); x >= fieldSize.x; x--)
+			{
+				SetDrawPos_MineSweeperField(x, y);
+				std::cout << ' ';
+			}
+		}
+	}
+
+	if (fieldSize.y < preFieldSize.y)
+	{
+		for (int y = (preFieldSize.y - 1); y >= fieldSize.y; y--)
+		{
+			for (int x = 0; x < preFieldSize.x; x++)
+			{
+				SetDrawPos_MineSweeperField(x, y);
+				std::cout << ' ';
+			}
+		}
+	}
+}
+
 // 選択ポジション描画
 void MineSweeper::DrawSelectPos(VECTOR_2 mySelectPos, VECTOR_2 preMySelectPos, VECTOR_2 communicationSelectPos, VECTOR_2 preCommunicationSelectPos, DRAW_TYPE drawType)
 {
 	// 前回の選択削除
 	{
 		// 自分の選択
-		if ((drawType != DRAW_TYPE::COMMUNICATION_DRAW) && (preMySelectPos != mySelectPos) && (preMySelectPos == -1) && (preMySelectPos != communicationSelectPos))
+		if ((drawType != DRAW_TYPE::COMMUNICATION_DRAW) && (preMySelectPos != mySelectPos) && (preMySelectPos != -1) &&
+				((drawType == DRAW_TYPE::MY_DRAW) || (preMySelectPos != communicationSelectPos))
+			)
 		{
-			std::cout << "\x1b[7;94m";
 			std::cout << "\x1b[" << preMySelectPos.y + mstDrawPos.y + 1 << ";" << (preMySelectPos.x * 3) + mstDrawPos.x + 1 << "H";
 			std::cout << " ";
 			std::cout << "\x1b[" << preMySelectPos.y + mstDrawPos.y + 1 << ";" << (preMySelectPos.x * 3) + mstDrawPos.x + 1 + 2 << "H";
@@ -1233,9 +1282,10 @@ void MineSweeper::DrawSelectPos(VECTOR_2 mySelectPos, VECTOR_2 preMySelectPos, V
 		}
 
 		// 相手の選択
-		if ((drawType != DRAW_TYPE::MY_DRAW) && (preCommunicationSelectPos != communicationSelectPos) && (preMySelectPos == -1) && (preCommunicationSelectPos != mySelectPos))
+		if ((drawType != DRAW_TYPE::MY_DRAW)  && (preCommunicationSelectPos != communicationSelectPos) && (communicationSelectPos != -1) &&
+				((drawType == DRAW_TYPE::COMMUNICATION_DRAW) ||	(preCommunicationSelectPos != mySelectPos))
+			)
 		{
-			std::cout << "\x1b[7;95m";
 			std::cout << "\x1b[" << preCommunicationSelectPos.y + mstDrawPos.y + 1 << ";" << (preCommunicationSelectPos.x * 3) + mstDrawPos.x + 1 << "H";
 			std::cout << " ";
 			std::cout << "\x1b[" << preCommunicationSelectPos.y + mstDrawPos.y + 1 << ";" << (preCommunicationSelectPos.x * 3) + mstDrawPos.x + 1 + 2 << "H";
@@ -1246,7 +1296,7 @@ void MineSweeper::DrawSelectPos(VECTOR_2 mySelectPos, VECTOR_2 preMySelectPos, V
 	// 今回の選択描画
 	{
 		// 自分の選択
-		if ((drawType != DRAW_TYPE::COMMUNICATION_DRAW) && 
+		if ((drawType != DRAW_TYPE::COMMUNICATION_DRAW) &&
 				((preMySelectPos != mySelectPos) ||// 前回と違う
 					((mySelectPos == preCommunicationSelectPos) && (communicationSelectPos != preCommunicationSelectPos))// 一つ前相手と選択肢が同じだった
 				)
@@ -1268,7 +1318,7 @@ void MineSweeper::DrawSelectPos(VECTOR_2 mySelectPos, VECTOR_2 preMySelectPos, V
 		}
 
 		// 相手の選択
-		if ((drawType != DRAW_TYPE::MY_DRAW) && 
+		if ((drawType != DRAW_TYPE::MY_DRAW) &&
 				((preCommunicationSelectPos != communicationSelectPos) ||// 前回と違う
 					((communicationSelectPos == preMySelectPos) && (mySelectPos != preMySelectPos))// 一つ前自分と選択肢が同じだった
 				)
