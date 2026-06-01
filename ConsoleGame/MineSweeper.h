@@ -387,6 +387,11 @@ private:
 	void DrawResult();
 
 	/// <summary>
+	/// ó‘Ô•Ï‰»•`‰æ
+	/// </summary>
+	void DrawStateChange();
+
+	/// <summary>
 	/// ‘SƒZƒ‹•`‰æ
 	/// </summary>
 	void DrawAllCell();

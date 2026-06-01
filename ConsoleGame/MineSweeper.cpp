@@ -20,7 +20,7 @@ MineSweeper::MineSweeper()
 , mpKeyState(new KeyState())
 , mstPreGameOverExplosioTime(TIME_DATA())
 , mstDrawPos(3, 6)
-, mstGameRule(VECTOR_2(5, 5))
+, mstGameRule(VECTOR_2(5, 6))
 , mstAllCellData()
 , mstOneCommunicationData()
 , mmtCommunicationDataMutex()
@@ -133,7 +133,11 @@ void MineSweeper::Update()
 	CommunicationReceivedData();
 
 	// ゲームステート更新
-	meGameState = meNextGameState;
+	if (meGameState != meNextGameState)
+	{
+		meGameState = meNextGameState;
+		DrawStateChange();
+	}
 
 	switch (meGameState)
 	{
@@ -213,10 +217,7 @@ void MineSweeper::Draw()
 	{
 		system("cls"); // コンソール画面をクリア
 		// 画面描画設定
-		// TODO_: 全描画決まってから
-		switch (meGameState)
-		{
-		}
+		DrawStateChange();
 	}
 
 	switch (meGameState)
@@ -1081,7 +1082,7 @@ void MineSweeper::SetResult()
 	std::cout << "\x1b[2;1H";
 	std::cout << "どうする?";
 	std::cout << "\x1b[3;1H";
-	std::cout << " \x1b[92;5;0m>\x1b[0mもう一度遊ぶ  終了  違う人と遊ぶ  一人で遊ぶ";
+	std::cout << " \x1b[92;5;0m>\x1b[0mもう一度遊ぶ   終了   違う人と遊ぶ";//  一人で遊ぶ";
 }
 
 // リザルト選択変更
@@ -1100,9 +1101,9 @@ void MineSweeper::ResultSelectChange()
 
 	if (mstPlayerDatas[PLAYER_TYPE::MY_PLAYER].selectNumber < 0)
 	{
-		mstPlayerDatas[PLAYER_TYPE::MY_PLAYER].selectNumber = 3;
+		mstPlayerDatas[PLAYER_TYPE::MY_PLAYER].selectNumber = 2;//3;
 	}
-	else if (mstPlayerDatas[PLAYER_TYPE::MY_PLAYER].selectNumber >= 4)
+	else if (mstPlayerDatas[PLAYER_TYPE::MY_PLAYER].selectNumber >= 3)//4)
 	{
 		mstPlayerDatas[PLAYER_TYPE::MY_PLAYER].selectNumber = 0;
 	}
@@ -1151,19 +1152,21 @@ void MineSweeper::ResultSelectDecision()
 // リザルト描画
 void MineSweeper::DrawResult()
 {
-	if (mstPlayerDatas[PLAYER_TYPE::MY_PLAYER].preSelectNumber == mstPlayerDatas[PLAYER_TYPE::MY_PLAYER].selectNumber)
+	if ((mstPlayerDatas[PLAYER_TYPE::MY_PLAYER].preSelectNumber == mstPlayerDatas[PLAYER_TYPE::MY_PLAYER].selectNumber) &&
+		(mstPlayerDatas[PLAYER_TYPE::COMMUNICATION_PLAYER].preSelectNumber == mstPlayerDatas[PLAYER_TYPE::COMMUNICATION_PLAYER].selectNumber))
 	{
 		return;
 	}
 	mstPlayerDatas[PLAYER_TYPE::MY_PLAYER].preSelectNumber = mstPlayerDatas[PLAYER_TYPE::MY_PLAYER].selectNumber;
+	mstPlayerDatas[PLAYER_TYPE::COMMUNICATION_PLAYER].preSelectNumber = mstPlayerDatas[PLAYER_TYPE::COMMUNICATION_PLAYER].selectNumber;
 
 	std::cout << "\x1b[3;1H";
-	static std::string resultSelectString[4] = { "もう一度遊ぶ", "終了", "違う人と遊ぶ", "一人で遊ぶ" };
-	for (int i = 0; i < 4; i++)
+	static std::string resultSelectString[3] = { "もう一度遊ぶ", "終了", "違う人と遊ぶ"/*, "一人で遊ぶ"*/ };
+	for (int i = 0; i < 3; i++)
 	{
 		if (i == mstPlayerDatas[PLAYER_TYPE::MY_PLAYER].selectNumber)
 		{
-			std::cout << " \x1b[92;5;0m>\x1b[0m";
+			std::cout << " \x1b[38;5;196m>\x1b[0m";
 		}
 		else
 		{
@@ -1171,6 +1174,58 @@ void MineSweeper::DrawResult()
 		}
 
 		std::cout << resultSelectString[i];
+
+		if (i == mstPlayerDatas[PLAYER_TYPE::COMMUNICATION_PLAYER].selectNumber)
+		{
+			std::cout << "\x1b[38;5;195m<\x1b[0m";
+		}
+		else
+		{
+			std::cout << " ";
+		}
+	}
+}
+
+// 状態変化時描画
+void MineSweeper::DrawStateChange()
+{
+	std::cout << "\x1b[1;1H";
+	switch (meGameState)
+	{
+	case GAME_STATE::IN_COMMUNICATING:
+		break;
+
+	case GAME_STATE::GAME_SETTING:
+		std::cout << "//--------------------------------------------------------//\n";
+		std::cout << "//               盤の大きさと開始位置を設定               //\n";
+		std::cout << "//                                                        //\n";
+		std::cout << "//                                                        //\n";
+		std::cout << "//--------------------------------------------------------//\n";
+
+		std::cout << "\x1b[3;5H大きさ: " << mstGameRule.fieldSize.x << "(横)" << mstGameRule.fieldSize.y << "(縦)";
+		std::cout << "\x1b[4;5H開始位置: " << mstGameRule.startPos.x << "(横)" << mstGameRule.startPos.y << "(縦)     "
+				  << "爆弾の数: " << munBombNumber << "個";
+		break;
+
+	case GAME_STATE::GAME_LOOP:
+		std::cout << "//--------------------------------------------------------//\n";
+		std::cout << "//                        ゲーム中                        //\n";
+		std::cout << "//                                                        //\n";
+		std::cout << "//                                                        //\n";
+		std::cout << "//--------------------------------------------------------//\n";
+		std::cout  << "\x1b[4;5H爆弾の数: " << munBombNumber << "個";
+		break;
+
+	case GAME_STATE::GAME_OVER_EXPLOSION:
+		std::cout << "//--------------------------------------------------------//\n";
+		std::cout << "//                     ゲームオーバー                     //\n";
+		std::cout << "//                    爆弾を踏みました                    //\n";
+		std::cout << "//                                                        //\n";
+		std::cout << "//--------------------------------------------------------//\n";
+		break;
+
+	case GAME_STATE::RESULT:
+		break;
 	}
 }
 
