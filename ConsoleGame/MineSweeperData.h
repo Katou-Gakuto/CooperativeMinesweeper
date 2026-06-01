@@ -166,6 +166,15 @@ struct VECTOR_2
 	{
 		return ((this->x == src.x) && (this->y == src.y));
 	}
+
+	bool operator!=(int src)
+	{
+		return ((this->x != src) || (this->y != src));
+	}
+	bool operator==(int src)
+	{
+		return ((this->x == src) && (this->y == src));
+	}
 };
 
 // ˆêƒZƒ‹‚Ìî•ñ
@@ -231,7 +240,7 @@ struct PLAYER_DATA
 
 	PLAYER_DATA()
 	: selectPos(VECTOR_2())
-	, preSelectPos(VECTOR_2())
+	, preSelectPos(VECTOR_2(-1, -1))
 	, selectNumber(0u)
 	, preSelectNumber(0u)
 	, playerFlag(false)

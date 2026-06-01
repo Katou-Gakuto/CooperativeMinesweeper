@@ -168,32 +168,47 @@ private:
 	static constexpr char EXPLOSION_DESIGN[EXPLOSION_DESIGN_MAX] = { '*', '@', '#', ' '};
 
 	// エスケープシーケンス最大数
-	static constexpr unsigned int ESCAPE_SEQUENCE_MAX = 16;
+	static constexpr unsigned int ESCAPE_SEQUENCE_MAX = 20;
 	// TODO_: 別の場所にそしてstaticに　それとそれぞれ色変えて
 	// 疑いエスケープシーケンス
 	const char SUSPICION_ESCAPE_SEQUENCE[SUSPICION_ESCAPE_SEQUENCE_TYPE::COMMUNICATION_SUSPICION_ESCAPE_SEQUENCE_MAX][ESCAPE_SEQUENCE_MAX] =
 	{
+	// こちらの色
+	"\x1b[48;5;231m",
+	"\x1b[48;5;159m",
+	"\x1b[48;5;14m",
+	"\x1b[48;5;18m",
+	"\x1b[48;5;22m",
+	"\x1b[48;5;47m",
+	"\x1b[48;5;226m",
+	"\x1b[48;5;214m",
+	"\x1b[48;5;196m",
 	"\x1b[0m",
-	"\x1b[92;5;202m",
-	"\x1b[92;5;202m",
-	"\x1b[92;5;202m",
-	"\x1b[92;5;202m",
-	"\x1b[92;5;202m",
-	"\x1b[92;5;202m",
-	"\x1b[92;5;202m",
-	"\x1b[92;5;202m",
-	"\x1b[92;5;202m",
 
-	"\x1b[0m",
-	"\x1b[92;5;202m",
-	"\x1b[92;5;202m",
-	"\x1b[92;5;202m",
-	"\x1b[92;5;202m",
-	"\x1b[92;5;202m",
-	"\x1b[92;5;202m",
-	"\x1b[92;5;202m",
-	"\x1b[92;5;202m",
-	"\x1b[92;5;202m"
+	// 相手の色
+	"\x1b[6;[48;5;231m",
+	"\x1b[6;[48;5;159m",
+	"\x1b[6;[48;5;14m",
+	"\x1b[6;[48;5;18m",
+	"\x1b[6;[48;5;22m",
+	"\x1b[6;[48;5;47m",
+	"\x1b[6;[48;5;226m",
+	"\x1b[6;[48;5;214m",
+	"\x1b[6;[48;5;196m",
+	"\x1b[0m"
+	};
+
+	// 数字エスケープシーケンス
+	const char NUMBER_ESCAPE_SEQUENCE[8][ESCAPE_SEQUENCE_MAX] =
+	{
+	"\x1b[38;5;33m",
+	"\x1b[38;5;76m",
+	"\x1b[38;5;202m",
+	"\x1b[38;5;4m",
+	"\x1b[38;5;88m",
+	"\x1b[38;5;208m",
+	"\x1b[38;5;227m",
+	"\x1b[38;5;220m",
 	};
 
 	// TODO_: 別の場所にそしてstaticに
