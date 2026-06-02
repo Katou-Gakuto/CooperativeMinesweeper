@@ -223,7 +223,7 @@ private:
 	// TODO_: 別の場所にそしてstaticに
 	// マインスイーパ　フィールドサイズ(最大と最小)
 	static constexpr  VECTOR_2 MINE_SWEEPER_MIN = VECTOR_2(5, 5);
-	static constexpr  VECTOR_2 MINE_SWEEPER_MAX = VECTOR_2(50, 50);
+	static constexpr  VECTOR_2 MINE_SWEEPER_MAX = VECTOR_2(39, 24);
 
 public:
 	MineSweeper();

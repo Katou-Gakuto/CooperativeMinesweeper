@@ -190,6 +190,12 @@ MSG構造体
    </explanations>
    </member>
    <member className="MineSweeper">
+   <functionName>DrawStateChange</functionName>
+   <explanations>
+状態変化時描画
+   </explanations>
+   </member>
+   <member className="MineSweeper">
    <functionName>DrawResult</functionName>
    <explanations>
 リザルト描画

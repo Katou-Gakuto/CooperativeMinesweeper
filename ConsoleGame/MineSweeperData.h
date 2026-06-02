@@ -202,7 +202,7 @@ struct ONE_CELL_DATA
 	, escapeSequenceStringIndex(-1)
 	, cellDataChangeFlag(true)
 	, bombFlag(false)
-	, drawNumberFlag(true)//false)
+	, drawNumberFlag(true)
 	{
 	}
 };

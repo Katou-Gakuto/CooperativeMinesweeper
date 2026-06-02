@@ -98,7 +98,7 @@ namespace WinsockWrapper {
                 // ゲスト（クライアント）側の処理
                 // =========================================
                 g_IsServer = false;
-                std::cout << "友達のIPアドレスを入力してね (例: 10.204.6.102 例: 127.0.0.1) > ";
+                std::cout << "友達のIPアドレスを入力してね 例(自身):127.0.0.1 > ";
                 std::string ip;
                 std::getline(std::cin, ip);
 

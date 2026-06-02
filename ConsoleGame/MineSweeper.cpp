@@ -19,8 +19,8 @@ MineSweeper::MineSweeper()
 : mmtRandMT(std::random_device{}())
 , mpKeyState(new KeyState())
 , mstPreGameOverExplosioTime(TIME_DATA())
-, mstDrawPos(3, 6)
-, mstGameRule(VECTOR_2(5, 6))
+, mstDrawPos(2, 6)
+, mstGameRule(VECTOR_2(5, 5))
 , mstAllCellData()
 , mstOneCommunicationData()
 , mmtCommunicationDataMutex()
@@ -136,6 +136,7 @@ void MineSweeper::Update()
 	if (meGameState != meNextGameState)
 	{
 		meGameState = meNextGameState;
+
 		DrawStateChange();
 	}
 
@@ -218,6 +219,17 @@ void MineSweeper::Draw()
 		system("cls"); // コンソール画面をクリア
 		// 画面描画設定
 		DrawStateChange();
+
+		if (meGameState == GAME_STATE::GAME_SETTING)
+		{
+			for (int y = 0; mstAllCellData.size(); y++)
+			{
+				for (int x = 0; mstAllCellData[y].size(); x++)
+				{
+					mstAllCellData[y][x].cellDataChangeFlag = true;
+				}
+			}
+		}
 	}
 
 	switch (meGameState)
@@ -226,6 +238,11 @@ void MineSweeper::Draw()
 		break;
 
 	case GAME_STATE::GAME_SETTING:
+
+		std::cout << "\x1b[3;5H大きさ: " << mstGameRule.fieldSize.x << "(横)" << mstGameRule.fieldSize.y << "(縦)";
+		std::cout << "\x1b[4;5H開始位置: " << mstGameRule.startPos.x << "(横)" << mstGameRule.startPos.y << "(縦)     "
+			<< "爆弾の数: " << ((mstGameRule.fieldSize.y * mstGameRule.fieldSize.x) - 9) / 4 << "個";
+
 		DrawAllCell();	// セル描画
 		if (mbHostFlag)
 		{
@@ -361,6 +378,7 @@ void MineSweeper::CommunicationReceivedData()
 			if (preFieldSize != mstGameRule.fieldSize)
 			{
 				system("cls"); // コンソール画面をクリア
+				DrawStateChange();
 				// セルをすべて設定
 				AllCellSetting();
 
@@ -430,7 +448,8 @@ std::vector<char> MineSweeper::CommunicationStructDataToCommunicationCharData(ON
 		communicationCharData.push_back(oneCommunicationData.oneCellData.oneGridData.escapeSequenceStringIndex);
 		// 爆弾&描画ナンバーのフラグ
 		communicationCharData.push_back((char)(((oneCommunicationData.oneCellData.oneGridData.bombFlag	     ? 1 : 0) << 0) +
-											   ((oneCommunicationData.oneCellData.oneGridData.drawNumberFlag ? 1 : 0) << 1)));
+											   ((oneCommunicationData.oneCellData.oneGridData.drawNumberFlag ? 0 : 1) << 1))// 相手は見えてこちらは見ない もしくは　相手が見えずこちらが見える
+		);
 		// セル座標
 		CommunicationSetIntToVectorChar(oneCommunicationData.oneCellData.dataPos.x, &communicationCharData);
 		CommunicationSetIntToVectorChar(oneCommunicationData.oneCellData.dataPos.y, &communicationCharData);
@@ -777,15 +796,22 @@ void MineSweeper::AllCellSetting()
 		}
 	}
 
-	// 開けれるセルの数をカウント
+	// カウント
 	mstGameRule.openPossibleCellNumber = 0;
+	std::uniform_int_distribution<int> dist(0, 1);
 	for (int y = 0; y < mstGameRule.fieldSize.y; y++)
 	{
 		for (int x = 0; x < mstGameRule.fieldSize.x; x++)
 		{
+			// 開けれる
 			if (!mstAllCellData[y][x].bombFlag)
 			{
 				mstGameRule.openPossibleCellNumber++;
+			}
+
+			if (dist(mmtRandMT) == 0)
+			{
+				mstAllCellData[y][x].drawNumberFlag = false;
 			}
 		}
 	}
@@ -1068,6 +1094,7 @@ void MineSweeper::SetResult()
 	meNextGameState = GAME_STATE::RESULT;
 	mstPlayerDatas[PLAYER_TYPE::MY_PLAYER].selectNumber = 0;
 
+	system("cls"); // コンソール画面をクリア
 	std::cout << "\x1b[1;1H";
 
 	if (mstGameRule.openPossibleCellNumber == 0)
@@ -1083,6 +1110,15 @@ void MineSweeper::SetResult()
 	std::cout << "どうする?";
 	std::cout << "\x1b[3;1H";
 	std::cout << " \x1b[92;5;0m>\x1b[0mもう一度遊ぶ   終了   違う人と遊ぶ";//  一人で遊ぶ";
+	
+
+	for (int y = 0; y < mstGameRule.fieldSize.y; y++)
+	{
+		for (int x = 0; x < mstGameRule.fieldSize.x; x++)
+		{
+			mstAllCellData[y][x].cellDataChangeFlag = true;
+		}
+	}
 }
 
 // リザルト選択変更
@@ -1159,7 +1195,7 @@ void MineSweeper::DrawResult()
 	}
 	mstPlayerDatas[PLAYER_TYPE::MY_PLAYER].preSelectNumber = mstPlayerDatas[PLAYER_TYPE::MY_PLAYER].selectNumber;
 	mstPlayerDatas[PLAYER_TYPE::COMMUNICATION_PLAYER].preSelectNumber = mstPlayerDatas[PLAYER_TYPE::COMMUNICATION_PLAYER].selectNumber;
-
+	
 	std::cout << "\x1b[3;1H";
 	static std::string resultSelectString[3] = { "もう一度遊ぶ", "終了", "違う人と遊ぶ"/*, "一人で遊ぶ"*/ };
 	for (int i = 0; i < 3; i++)
@@ -1197,34 +1233,54 @@ void MineSweeper::DrawStateChange()
 
 	case GAME_STATE::GAME_SETTING:
 		std::cout << "//--------------------------------------------------------//\n";
-		std::cout << "//               盤の大きさと開始位置を設定               //\n";
+		std::cout << "//盤の大きさと開始位置を設定  操作:WASD,WASD+ALT,Q&P(開始)//\n";
 		std::cout << "//                                                        //\n";
 		std::cout << "//                                                        //\n";
 		std::cout << "//--------------------------------------------------------//\n";
 
 		std::cout << "\x1b[3;5H大きさ: " << mstGameRule.fieldSize.x << "(横)" << mstGameRule.fieldSize.y << "(縦)";
 		std::cout << "\x1b[4;5H開始位置: " << mstGameRule.startPos.x << "(横)" << mstGameRule.startPos.y << "(縦)     "
-				  << "爆弾の数: " << munBombNumber << "個";
+				  << "爆弾の数: " << ((mstGameRule.fieldSize.y * mstGameRule.fieldSize.x) - 9) / 4 << "個";
 		break;
 
 	case GAME_STATE::GAME_LOOP:
 		std::cout << "//--------------------------------------------------------//\n";
 		std::cout << "//                        ゲーム中                        //\n";
-		std::cout << "//                                                        //\n";
+		std::cout << "//           操作:WASD,1～9,F(旗設置),H(開ける)           //\n";
 		std::cout << "//                                                        //\n";
 		std::cout << "//--------------------------------------------------------//\n";
 		std::cout  << "\x1b[4;5H爆弾の数: " << munBombNumber << "個";
+
+
+		for (int y = 0; y < mstGameRule.fieldSize.y; y++)
+		{
+			std::cout << "\x1b[" << 7 + y << ";1H" << y + 1;
+		}
+
+		for (int x = 0; x < mstGameRule.fieldSize.x; x++)
+		{
+			std::cout << "\x1b[6;" << 4 + (x * 3) << "H" << x + 1;
+		}
 		break;
 
 	case GAME_STATE::GAME_OVER_EXPLOSION:
 		std::cout << "//--------------------------------------------------------//\n";
 		std::cout << "//                     ゲームオーバー                     //\n";
 		std::cout << "//                    爆弾を踏みました                    //\n";
-		std::cout << "//                                                        //\n";
+		std::cout << "//                    すべて爆発します                    //\n";
 		std::cout << "//--------------------------------------------------------//\n";
 		break;
 
 	case GAME_STATE::RESULT:
+		for (int y = 0; y < mstGameRule.fieldSize.y; y++)
+		{
+			std::cout << "\x1b[" << 7 + y << ";1H" << y + 1;
+		}
+
+		for (int x = 0; x < mstGameRule.fieldSize.x; x++)
+		{
+			std::cout << "\x1b[6;" << 4 + (x * 3) << "H" << x + 1;
+		}
 		break;
 	}
 }
@@ -1256,6 +1312,19 @@ void MineSweeper::DrawOneCell(VECTOR_2 pos, ONE_CELL_DATA* sellData)
 	switch (sellData->cellState)
 	{
 	case CELL_STATE::OPEN:
+		if (meGameState == GAME_STATE::RESULT)
+		{
+			if (sellData->surroundingBombNumber == 0)
+			{
+				std::cout << "■";
+			}
+			else
+			{
+				std::cout << NUMBER_ESCAPE_SEQUENCE[sellData->surroundingBombNumber - 1] << sellData->surroundingBombNumber;
+			}
+			break;
+		}
+
 		if (sellData->surroundingBombNumber == 0)
 		{
 			std::cout << "■";
