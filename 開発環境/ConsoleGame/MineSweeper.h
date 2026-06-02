@@ -9,91 +9,6 @@
 #include "TimeData.h"
 
 class KeyState;
-/*協力マインスイーパー(数字が欠けてる)*/
-/*【作業予定】
-* キー取得　〇
-* マインスイーパー基礎 〇
-* 通信以外のゲームループ実装〇
-* 通信実装
-* 通信独自システム実装
-*/
-/*メモ
-* // たぶん5月20日くらいから作っている
-* ホストが基本設定時は主導
-* マインスイーパプレーンを通信で
-* マインスイーパー欠けを通信で
-* コメント機能　→　フラッグとは別にこことここを疑っているを出す
-* 数字色を変える
-* 余裕があれば音を出す
-* スクロール量取得＆設定
-//--------------------------------------------------------//
-// ここにゲーム文字表示                                   //
-//                                                        //
-//--------------------------------------------------------//
-    0 1 2 3 4
-  +-----------+
-0 | . . . . . |
-1 | . 1 1 . . |
-2 | . 1[F]. . |
-3 | . . . . . |
-4 | . . . . . |
-  +-----------+
-* 
-#include <windows.h>
-
-void hideCursor() {
-    HANDLE hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
-    CONSOLE_CURSOR_INFO cursorInfo;
-
-    GetConsoleCursorInfo(hConsole, &cursorInfo);
-    cursorInfo.bVisible = FALSE; // 非表示
-    SetConsoleCursorInfo(hConsole, &cursorInfo);
-}
-
-void showCursor() {
-    HANDLE hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
-    CONSOLE_CURSOR_INFO cursorInfo;
-
-    GetConsoleCursorInfo(hConsole, &cursorInfo);
-    cursorInfo.bVisible = TRUE; // 表示
-    SetConsoleCursorInfo(hConsole, &cursorInfo);
-}
-* 
-* 通信構造メモ
-* main
-* {
-*	{LOOP
-*		switch()
-*		{
-*		/--
-*		通信接続
-*		--/
-* 
-*		/--
-*		ホストならデータを送る　ゲストならデータを取得する(サイズと選択位置のみ)　決定で一気にホストが渡す　ゲストが受け取れたらホストにOKを出す
-*		--/
-* 
-*		/--
-*		互いに変更したものを送りあう
-*		--/
-* 
-*		/--
-*		互いに爆発描画終わったらリザルト
-*		--/
-* 
-*		/--
-*		互いに選ぶ(片方がもう一度以外を選べばもう一度は選べなくなる)
-*		もう一度を選んだ後にもう一方が選ばなかったら通信接続からやり直す
-*		一人では通信しょりを飛ばしてスレッドを生成せずに遊ぶ
-*		--/
-*		}
-*	}
-* }
-* データ構造は最初に種類(指令)
-* サイズなどのゲームルール情報
-* 一セルごとの情報(現在使っているものとは別で用意 オペレーターで代入できるようにする(逆もしかり))
-* 指令種類(セル情報、サイズなどゲームルール情報、ゲームルール決定、データ受け取り完了、ゲームクリア、ゲームオーバー、切断、選択)
-*/
 
 // マインスイーパー
 class MineSweeper
@@ -169,7 +84,7 @@ private:
 
 	// エスケープシーケンス最大数
 	static constexpr unsigned int ESCAPE_SEQUENCE_MAX = 20;
-	// TODO_: 別の場所にそしてstaticに　それとそれぞれ色変えて
+
 	// 疑いエスケープシーケンス
 	const char SUSPICION_ESCAPE_SEQUENCE[SUSPICION_ESCAPE_SEQUENCE_TYPE::COMMUNICATION_SUSPICION_ESCAPE_SEQUENCE_MAX][ESCAPE_SEQUENCE_MAX] =
 	{
@@ -210,8 +125,7 @@ private:
 	"\x1b[38;5;227m",
 	"\x1b[38;5;220m",
 	};
-
-	// TODO_: 別の場所にそしてstaticに
+	
 	// マインスイーパー用：周囲8マスの相対座標
 	static constexpr VECTOR_2 GRID_NEIGHBOR_OFFSETS_POSS[8] = {
 		VECTOR_2(-1, -1), VECTOR_2(-1, 0), VECTOR_2(-1, 1),
@@ -219,8 +133,7 @@ private:
 		VECTOR_2( 1, -1), VECTOR_2( 1, 0), VECTOR_2( 1, 1),
 	};
 
-
-	// TODO_: 別の場所にそしてstaticに
+	
 	// マインスイーパ　フィールドサイズ(最大と最小)
 	static constexpr  VECTOR_2 MINE_SWEEPER_MIN = VECTOR_2(5, 5);
 	static constexpr  VECTOR_2 MINE_SWEEPER_MAX = VECTOR_2(39, 24);
