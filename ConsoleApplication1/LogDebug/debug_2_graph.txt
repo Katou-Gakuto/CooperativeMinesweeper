@@ -1,3 +1,0 @@
-Éœc™
-    main(main.cpp:137) -> DEBUG::SaveText(DebugLog.cpp:154) -> 
-    TIME : 20032442

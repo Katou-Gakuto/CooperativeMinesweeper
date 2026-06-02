@@ -3,123 +3,6 @@
     <assembly>
     ConsoleGame
     </assembly>
-   <member className="KeyState">
-   <functionName>GetAllToggleState</functionName>
-   <explanations>
-トグル状態全取得(キーボード)
-   </explanations>
-   </member>
-   <member className="KeyState">
-   <functionName>GetUpNumpadKeyFlags_Board</functionName>
-   <explanations>
-離したテンキーキーフラグを全取得(キーボード)
-   </explanations>
-   </member>
-   <member className="KeyState">
-   <functionName>GetNowNumpadKeyFlags_Board</functionName>
-   <explanations>
-押しているテンキーキーフラグを全取得(キーボード)
-   </explanations>
-   </member>
-   <member className="KeyState">
-   <functionName>GetDownNumpadKeyFlags_Board</functionName>
-   <explanations>
-押し始めたテンキーキーフラグを全取得(キーボード)
-   </explanations>
-   </member>
-   <member className="KeyState">
-   <functionName>GetUpSpecialKeyFlags_Board</functionName>
-   <explanations>
-離した特殊キーフラグを全取得(キーボード)
-   </explanations>
-   </member>
-   <member className="KeyState">
-   <functionName>GetNowSpecialKeyFlags_Board</functionName>
-   <explanations>
-押している特殊キーフラグを全取得(キーボード)
-   </explanations>
-   </member>
-   <member className="KeyState">
-   <functionName>GetDownSpecialKeyFlags_Board</functionName>
-   <explanations>
-押し始めた特殊キーフラグを全取得(キーボード)
-   </explanations>
-   </member>
-   <member className="KeyState">
-   <functionName>GetUpWordKeyFlags_Board</functionName>
-   <explanations>
-離した文字操作系キーフラグを全取得(キーボード)
-   </explanations>
-   <returnExplanation>
-ビットフラグ
-   </returnExplanation>
-   </member>
-   <member className="KeyState">
-   <functionName>GetNowWordKeyFlags_Board</functionName>
-   <explanations>
-押している文字操作系キーフラグを全取得(キーボード)
-   </explanations>
-   <returnExplanation>
-ビットフラグ
-   </returnExplanation>
-   </member>
-   <member className="KeyState">
-   <functionName>GetDownWordKeyFlags_Board</functionName>
-   <explanations>
-押し始めた文字操作系キーフラグを全取得(キーボード)
-   </explanations>
-   <returnExplanation>
-ビットフラグ
-   </returnExplanation>
-   </member>
-   <member className="KeyState">
-   <functionName>GetMsg</functionName>
-   <explanations>
-メッセージ取得
-   </explanations>
-   <returnExplanation>
-MSG構造体
-   </returnExplanation>
-   </member>
-   <member className="KeyState">
-   <functionName>GetMineSweeperAllUpKeyFlags</functionName>
-   <explanations>
-離したマンスイーパー関連キーフラグを全取得(キーボード)
-   </explanations>
-   <returnExplanation>
-ビットフラグ
-   </returnExplanation>
-   </member>
-   <member className="KeyState">
-   <functionName>GetMineSweeperAllNowKeyFlags</functionName>
-   <explanations>
-押しているマンスイーパー関連キーフラグを全取得(キーボード)
-   </explanations>
-   <returnExplanation>
-ビットフラグ
-   </returnExplanation>
-   </member>
-   <member className="KeyState">
-   <functionName>GetMineSweeperAllDownKeyFlags</functionName>
-   <explanations>
-押し始めたマンスイーパー関連キーフラグを全取得(キーボード)
-   </explanations>
-   <returnExplanation>
-ビットフラグ
-   </returnExplanation>
-   </member>
-   <member className="KeyState">
-   <functionName>SetKey</functionName>
-   <explanations>
-キー状態設定
-   </explanations>
-   </member>
-   <member className="KeyState">
-   <functionName>Update</functionName>
-   <explanations>
-キー状態更新
-   </explanations>
-   </member>
    <member className="MineSweeper">
    <functionName>IsOutMineSweeperField</functionName>
    <explanations>
@@ -383,6 +266,123 @@ MSG構造体
    <functionName>StartCommunication</functionName>
    <explanations>
 通信開始
+   </explanations>
+   </member>
+   <member className="KeyState">
+   <functionName>GetAllToggleState</functionName>
+   <explanations>
+トグル状態全取得(キーボード)
+   </explanations>
+   </member>
+   <member className="KeyState">
+   <functionName>GetUpNumpadKeyFlags_Board</functionName>
+   <explanations>
+離したテンキーキーフラグを全取得(キーボード)
+   </explanations>
+   </member>
+   <member className="KeyState">
+   <functionName>GetNowNumpadKeyFlags_Board</functionName>
+   <explanations>
+押しているテンキーキーフラグを全取得(キーボード)
+   </explanations>
+   </member>
+   <member className="KeyState">
+   <functionName>GetDownNumpadKeyFlags_Board</functionName>
+   <explanations>
+押し始めたテンキーキーフラグを全取得(キーボード)
+   </explanations>
+   </member>
+   <member className="KeyState">
+   <functionName>GetUpSpecialKeyFlags_Board</functionName>
+   <explanations>
+離した特殊キーフラグを全取得(キーボード)
+   </explanations>
+   </member>
+   <member className="KeyState">
+   <functionName>GetNowSpecialKeyFlags_Board</functionName>
+   <explanations>
+押している特殊キーフラグを全取得(キーボード)
+   </explanations>
+   </member>
+   <member className="KeyState">
+   <functionName>GetDownSpecialKeyFlags_Board</functionName>
+   <explanations>
+押し始めた特殊キーフラグを全取得(キーボード)
+   </explanations>
+   </member>
+   <member className="KeyState">
+   <functionName>GetUpWordKeyFlags_Board</functionName>
+   <explanations>
+離した文字操作系キーフラグを全取得(キーボード)
+   </explanations>
+   <returnExplanation>
+ビットフラグ
+   </returnExplanation>
+   </member>
+   <member className="KeyState">
+   <functionName>GetNowWordKeyFlags_Board</functionName>
+   <explanations>
+押している文字操作系キーフラグを全取得(キーボード)
+   </explanations>
+   <returnExplanation>
+ビットフラグ
+   </returnExplanation>
+   </member>
+   <member className="KeyState">
+   <functionName>GetDownWordKeyFlags_Board</functionName>
+   <explanations>
+押し始めた文字操作系キーフラグを全取得(キーボード)
+   </explanations>
+   <returnExplanation>
+ビットフラグ
+   </returnExplanation>
+   </member>
+   <member className="KeyState">
+   <functionName>GetMsg</functionName>
+   <explanations>
+メッセージ取得
+   </explanations>
+   <returnExplanation>
+MSG構造体
+   </returnExplanation>
+   </member>
+   <member className="KeyState">
+   <functionName>GetMineSweeperAllUpKeyFlags</functionName>
+   <explanations>
+離したマンスイーパー関連キーフラグを全取得(キーボード)
+   </explanations>
+   <returnExplanation>
+ビットフラグ
+   </returnExplanation>
+   </member>
+   <member className="KeyState">
+   <functionName>GetMineSweeperAllNowKeyFlags</functionName>
+   <explanations>
+押しているマンスイーパー関連キーフラグを全取得(キーボード)
+   </explanations>
+   <returnExplanation>
+ビットフラグ
+   </returnExplanation>
+   </member>
+   <member className="KeyState">
+   <functionName>GetMineSweeperAllDownKeyFlags</functionName>
+   <explanations>
+押し始めたマンスイーパー関連キーフラグを全取得(キーボード)
+   </explanations>
+   <returnExplanation>
+ビットフラグ
+   </returnExplanation>
+   </member>
+   <member className="KeyState">
+   <functionName>SetKey</functionName>
+   <explanations>
+キー状態設定
+   </explanations>
+   </member>
+   <member className="KeyState">
+   <functionName>Update</functionName>
+   <explanations>
+キー状態更新
    </explanations>
    </member>
 </doc>
