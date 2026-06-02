@@ -1312,7 +1312,7 @@ void MineSweeper::DrawOneCell(VECTOR_2 pos, ONE_CELL_DATA* sellData)
 	switch (sellData->cellState)
 	{
 	case CELL_STATE::OPEN:
-		if (meGameState == GAME_STATE::RESULT)
+		if (meNextGameState == GAME_STATE::RESULT)
 		{
 			if (sellData->surroundingBombNumber == 0)
 			{
