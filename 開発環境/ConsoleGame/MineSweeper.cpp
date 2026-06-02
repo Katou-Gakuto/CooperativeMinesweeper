@@ -222,7 +222,7 @@ void MineSweeper::Draw()
 
 		if (meGameState == GAME_STATE::GAME_SETTING)
 		{
-			for (int y = 0; mstAllCellData.size(); y++)
+			for (int y = 0; y < mstAllCellData.size(); y++)
 			{
 				for (int x = 0; mstAllCellData[y].size(); x++)
 				{
@@ -1057,7 +1057,8 @@ void MineSweeper::CellOpen(VECTOR_2 openCellPos)
 			VECTOR_2 checkCellPos = checkPos + GRID_NEIGHBOR_OFFSETS_POSS[i];
 
 			if (IsOutMineSweeperField(checkCellPos) || // マインスイーパーのフィールドから、はみ出てないかを確認
-				(mstAllCellData[checkCellPos.y][checkCellPos.x].cellState == CELL_STATE::OPEN) // セルが空いているかを確認
+				(mstAllCellData[checkCellPos.y][checkCellPos.x].cellState == CELL_STATE::OPEN) || // セルが空いているかを確認
+				(mstAllCellData[checkCellPos.y][checkCellPos.x].cellState == CELL_STATE::FLAG_INSTALLATION) // セルに旗がたてられているか確認
 				)
 			{
 				continue;
