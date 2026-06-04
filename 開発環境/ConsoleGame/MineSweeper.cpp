@@ -220,11 +220,12 @@ void MineSweeper::Draw()
 		// 画面描画設定
 		DrawStateChange();
 
-		if (meGameState == GAME_STATE::GAME_SETTING)
+		if ((meGameState == GAME_STATE::GAME_SETTING) ||
+			(meGameState == GAME_STATE::GAME_LOOP))
 		{
-			for (int y = 0; y < mstAllCellData.size(); y++)
+			for (int y = 0; y < mstGameRule.fieldSize.y; y++)
 			{
-				for (int x = 0; mstAllCellData[y].size(); x++)
+				for (int x = 0; mstGameRule.fieldSize.x; x++)
 				{
 					mstAllCellData[y][x].cellDataChangeFlag = true;
 				}
@@ -349,7 +350,14 @@ void MineSweeper::CommunicationReceivedData()
 			}
 			cellData->cellState = oneCommunicationData.oneCellData.oneGridData.cellState;
 			// エスケープシーケンス
-			cellData->escapeSequenceStringIndex = (oneCommunicationData.oneCellData.oneGridData.escapeSequenceStringIndex + SUSPICION_ESCAPE_SEQUENCE_TYPE::COMMUNICATION_SUSPICION_ESCAPE_SEQUENCE_0);
+			if (oneCommunicationData.oneCellData.oneGridData.escapeSequenceStringIndex < SUSPICION_ESCAPE_SEQUENCE_TYPE::COMMUNICATION_SUSPICION_ESCAPE_SEQUENCE_0)
+			{
+				cellData->escapeSequenceStringIndex = (oneCommunicationData.oneCellData.oneGridData.escapeSequenceStringIndex + SUSPICION_ESCAPE_SEQUENCE_TYPE::COMMUNICATION_SUSPICION_ESCAPE_SEQUENCE_0);
+			}
+			else
+			{
+				cellData->escapeSequenceStringIndex = oneCommunicationData.oneCellData.oneGridData.escapeSequenceStringIndex;
+			}
 			// 爆弾&描画ナンバーのフラグ
 			cellData->bombFlag = oneCommunicationData.oneCellData.oneGridData.bombFlag;
 			cellData->drawNumberFlag = oneCommunicationData.oneCellData.oneGridData.drawNumberFlag;

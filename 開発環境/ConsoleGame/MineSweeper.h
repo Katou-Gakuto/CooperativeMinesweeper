@@ -46,25 +46,6 @@ class KeyState;
 4 | . . . . . |
   +-----------+
 * 
-#include <windows.h>
-
-void hideCursor() {
-    HANDLE hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
-    CONSOLE_CURSOR_INFO cursorInfo;
-
-    GetConsoleCursorInfo(hConsole, &cursorInfo);
-    cursorInfo.bVisible = FALSE; // 非表示
-    SetConsoleCursorInfo(hConsole, &cursorInfo);
-}
-
-void showCursor() {
-    HANDLE hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
-    CONSOLE_CURSOR_INFO cursorInfo;
-
-    GetConsoleCursorInfo(hConsole, &cursorInfo);
-    cursorInfo.bVisible = TRUE; // 表示
-    SetConsoleCursorInfo(hConsole, &cursorInfo);
-}
 * 
 * 通信構造メモ
 * main
